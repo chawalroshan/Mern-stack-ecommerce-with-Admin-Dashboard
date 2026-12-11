@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { loginUserController,
+     googleLoginController,
      logoutController,
      registerUserController,
      removeImageFromClodinary,
@@ -19,6 +20,7 @@ const userRouter = Router ()
 userRouter.post('/register', registerUserController)
 userRouter.post('/verifyEmail', verifyEmailController)
 userRouter.post('/login', loginUserController)
+userRouter.post('/google', googleLoginController)
 userRouter.get('/logout',auth, logoutController)
 userRouter.put('/user-avatar',auth,upload.array('avatar'), userAvatarController)
 userRouter.delete('/deleteImage',auth,removeImageFromClodinary)

@@ -3,3 +3,8 @@ node_modules/
 
 # Environment variables
 .env
+!.env.example
+
+# Build output and QA artifacts
+dist/
+.gstack/qa-reports/
