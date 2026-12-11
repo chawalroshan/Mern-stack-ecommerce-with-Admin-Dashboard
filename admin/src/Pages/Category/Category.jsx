@@ -92,7 +92,7 @@ const Category = () => {
               {!hasChildren && <div className="w-4" />}
               <Link to={`/category/${category._id}`}>
                 <img
-                  src={category.images?.[0] || 'https://via.placeholder.com/150'}
+                  src={category.images?.[0] || '/placeholder.svg'}
                   alt={category.name}
                   className="w-[100px] h-[50px] object-contain rounded-md hover:scale-105 transition"
                 />

@@ -16,12 +16,8 @@ const ProductZoom = ({ product }) => {
   // Get product images or use default
   const productImages = product?.images || [];
   
-  // Default placeholder images if no product images
-  const defaultImages = [
-    'https://demos.codezeel.com/prestashop/PRS21/PRS210502/35-large_default/brown-bear-printed-sweater.jpg',
-    'https://api.spicezgold.com/download/file_1734690981297_011618e4-4682-4123-be80-1fb7737d34ad1714702040213RARERABBITMenComfortOpaqueCasualShirt1.jpg',
-    'https://api.spicezgold.com/download/file_1734529297930_fiorra-women-s-teapot-blue-pure-cotton-a-line-kurta-with-sharara-and-dupatta-product-images-rvo9n8udfg-1-202307260626.jpg'
-  ];
+  // Default placeholder image if no product images
+  const defaultImages = ['/images/product-placeholder.svg'];
 
   // Use product images if available, otherwise use defaults
   const imagesToShow = productImages.length > 0 ? productImages : defaultImages;

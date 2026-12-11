@@ -182,7 +182,7 @@ const Home = () => {
                   <BlogItem 
                     title="Summer Fashion Trends 2024"
                     excerpt="Discover the hottest fashion trends for this summer season"
-                    image="https://images.unsplash.com/photo-1445205170230-053b83016050?w=500"
+                    image="/images/blog-1.svg"
                     date="May 15, 2024"
                   />
                 </SwiperSlide>
@@ -190,7 +190,7 @@ const Home = () => {
                   <BlogItem 
                     title="How to Style Casual Outfits"
                     excerpt="Tips and tricks for perfect casual styling"
-                    image="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w-500"
+                    image="/images/blog-2.svg"
                     date="May 10, 2024"
                   />
                 </SwiperSlide>
@@ -198,7 +198,7 @@ const Home = () => {
                   <BlogItem 
                     title="The Rise of Sustainable Fashion"
                     excerpt="How eco-friendly fashion is changing the industry"
-                    image="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=500"
+                    image="/images/blog-3.svg"
                     date="May 5, 2024"
                   />
                 </SwiperSlide>
@@ -206,7 +206,7 @@ const Home = () => {
                   <BlogItem 
                     title="Accessorizing Your Look"
                     excerpt="Complete your outfit with perfect accessories"
-                    image="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500"
+                    image="/images/blog-4.svg"
                     date="April 28, 2024"
                   />
                 </SwiperSlide>

@@ -172,7 +172,7 @@ const Orders = () => {
                   {singleOrder.items?.map((item, index) => (
                     <div key={index} className="flex items-center gap-4 p-4 border rounded-lg">
                       <img
-                        src={item.image || 'https://via.placeholder.com/100'}
+                        src={item.image || '/images/product-placeholder.svg'}
                         alt={item.name}
                         className="w-20 h-20 object-cover rounded"
                       />
@@ -361,7 +361,7 @@ const Orders = () => {
                                         <td className="px-6 py-4">{item.name}</td>
                                         <td className="px-6 py-4">
                                           <img
-                                            src={item.image || 'https://via.placeholder.com/50'}
+                                            src={item.image || '/images/product-placeholder.svg'}
                                             alt={item.name}
                                             className='w-[40px] h-[40px] object-cover rounded-md'
                                           />

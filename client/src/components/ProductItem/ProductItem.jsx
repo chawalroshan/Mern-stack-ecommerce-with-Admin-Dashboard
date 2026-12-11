@@ -30,7 +30,7 @@ const ProductItem = ({ product }) => {
 
     const discount = calculateDiscount();
     const productImages = product.images || [];
-    const mainImage = productImages[0] || 'https://via.placeholder.com/300x300?text=No+Image';
+    const mainImage = productImages[0] || '/images/product-placeholder.svg';
     const hoverImage = productImages[1] || mainImage;
 
     // Check if product is in wishlist

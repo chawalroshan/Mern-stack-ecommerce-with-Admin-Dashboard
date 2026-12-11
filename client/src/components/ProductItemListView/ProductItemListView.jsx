@@ -27,7 +27,7 @@ const ProductItemListView = ({ product }) => {
 
     const discount = calculateDiscount();
     const productImages = product.images || [];
-    const mainImage = productImages[0] || 'https://via.placeholder.com/300x300?text=No+Image';
+    const mainImage = productImages[0] || '/images/product-placeholder.svg';
 
     return (
         <div className='productItem shadow-lg rounded-md overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow duration-300 flex flex-col md:flex-row'>

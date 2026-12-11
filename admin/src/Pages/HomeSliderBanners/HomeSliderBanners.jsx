@@ -262,7 +262,7 @@ const HomeSliderBanners = () => {
                           alt={slider.title || 'Slider image'}
                           className="w-[200px] h-[80px] object-cover rounded-md"
                           onError={(e) => {
-                            e.target.src = 'https://via.placeholder.com/200x80?text=No+Image';
+                            e.target.src = '/placeholder.svg';
                           }}
                         />
                       </div>

@@ -17,26 +17,26 @@ const AdsBannerSlider = (props) => {
                 className="smlBtn"
             >
                 <SwiperSlide>
-                    <BannerBox img={'https://api.spicezgold.com/download/file_1734525620831_NewProject(3).jpg'} link={'/'}/>
+                    <BannerBox img={'/images/ad-fashion.svg'} link={'/'}/>
                 </SwiperSlide>
                 <SwiperSlide>
-                    <BannerBox img={'https://api.spicezgold.com/download/file_1734525634299_NewProject(2).jpg'} />
-                </SwiperSlide>
-
-                <SwiperSlide>
-                    <BannerBox img={'https://api.spicezgold.com/download/file_1734525653108_NewProject(20).jpg'} />
+                    <BannerBox img={'/images/ad-electronics.svg'} />
                 </SwiperSlide>
 
                 <SwiperSlide>
-                    <BannerBox img={'https://api.spicezgold.com/download/file_1734532742018_NewProject(22).jpg'} />
+                    <BannerBox img={'/images/ad-home.svg'} />
                 </SwiperSlide>
 
                 <SwiperSlide>
-                    <BannerBox img={'https://api.spicezgold.com/download/file_1734525620831_NewProject(3).jpg'} />
+                    <BannerBox img={'/images/ad-beauty.svg'} />
                 </SwiperSlide>
 
                 <SwiperSlide>
-                    <BannerBox img={'https://api.spicezgold.com/download/file_1734525620831_NewProject(3).jpg'} />
+                    <BannerBox img={'/images/ad-fashion.svg'} />
+                </SwiperSlide>
+
+                <SwiperSlide>
+                    <BannerBox img={'/images/ad-fashion.svg'} />
                 </SwiperSlide>
 
 
