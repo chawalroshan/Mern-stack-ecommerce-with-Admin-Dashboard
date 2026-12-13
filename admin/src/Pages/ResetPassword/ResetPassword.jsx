@@ -5,7 +5,7 @@ import { RiLoginCircleLine } from "react-icons/ri"
 import { FaRegUser } from "react-icons/fa6"
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa"
 import CircularProgress from '@mui/material/CircularProgress';
-import { MyContext } from '../../App'
+import { MyContext } from '../../context/MyContext'
 import { postData } from '../../utils/api'
 
 
@@ -74,7 +74,7 @@ const ResetPassword = () => {
  
       <header className='w-full fixed top-0 left-0 px-6 py-4 flex items-center justify-between z-50 bg-white shadow'>
         <Link to='/'>
-          <img src='/mannerLogo.png' className='w-[180px]' alt='Logo' />
+          <img src='/logo.svg' className='h-[52px] w-auto max-w-[220px] object-contain' alt='Logo' />
         </Link>
         <div className='flex items-center gap-3'>
           <NavLink to='/login'>

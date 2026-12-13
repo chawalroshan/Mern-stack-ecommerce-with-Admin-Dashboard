@@ -14,8 +14,8 @@ import Tooltip from '@mui/material/Tooltip';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid,Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
-import { MyContext } from '../../App';
-import { fetchDataFromApi } from '../../utils/api';
+import { MyContext } from '../../context/MyContext';
+import { fetchDataFromApi, getAdminOrders } from '../../utils/api';
 
 
 
@@ -38,88 +38,39 @@ const Dashboard = () => {
   const [categories, setCategories] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
 
-  const [chart1Data, setChart1Data] = useState([
-    {
-      name: 'JAN',
-      ToptalSales: 4000,
-      TotalUsers: 2400,
-      amt: 2400,
-    },
-    {
-      name: 'FEB',
-      ToptalSales: 3000,
-      TotalUsers: 1398,
-      amt: 2210,
-    },
-    {
-      name: 'MARCH',
-      ToptalSales: 2000,
-      TotalUsers: 9800,
-      amt: 2290,
-    },
-    {
-      name: 'APRIL',
-      ToptalSales: 2780,
-      TotalUsers: 3908,
-      amt: 2000,
-    },
-    {
-      name: 'MAY',
-      ToptalSales: 1890,
-      TotalUsers: 4800,
-      amt: 2181,
-    },
-    {
-      name: 'JUNE',
-      ToptalSales: 2390,
-      TotalUsers: 3800,
-      amt: 2500,
-    },
-    {
-      name: 'JULY',
-      ToptalSales: 6490,
-      TotalUsers: 4300,
-      amt: 2100,
-    },
-    {
-      name: 'AUG',
-      ToptalSales: 3490,
-      TotalUsers: 430,
-      amt: 2100,
-    },
-    {
-      name: 'SEP',
-      ToptalSales: 4900,
-      TotalUsers: 3000,
-      amt: 2100,
-    },
-    {
-      name: 'OCT',
-      ToptalSales: 1900,
-      TotalUsers: 6300,
-      amt: 2100,
-    },
-    {
-      name: 'NOV',
-      ToptalSales: 1490,
-      TotalUsers: 7300,
-      amt: 2100,
-    },
-    {
-      name: 'DEC',
-      ToptalSales: 8190,
-      TotalUsers: 4300,
-      amt: 2100,
-    },
-
-  ]);
+  const MONTHS = ['JAN', 'FEB', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const [chart1Data, setChart1Data] = useState(MONTHS.map((name) => ({ name, ToptalSales: 0, TotalUsers: 0, amt: 0 })));
 
   const handleChangeCatFilter = (event) => {
     setCategoryFilterVal(event.target.value);
   };
 
+  const [recentOrders, setRecentOrders] = useState([]);
+
   useEffect(() => {
     fetchDashboardProducts();
+    getAdminOrders().then((res) => {
+      if (res?.success && Array.isArray(res.data)) {
+        const orders = res.data;
+        setRecentOrders(orders.slice(0, 5));
+        // Build real monthly revenue from orders instead of hardcoded data (#4)
+        const monthly = {};
+        MONTHS.forEach((m) => { monthly[m] = 0; });
+        orders.forEach((o) => {
+          const d = o.createdAt ? new Date(o.createdAt) : new Date();
+          const idx = d.getMonth();
+          if (idx >= 0 && idx < 12) {
+            monthly[MONTHS[idx]] = (monthly[MONTHS[idx]] || 0) + Number(o.totalAmount || 0);
+          }
+        });
+        setChart1Data(MONTHS.map((name) => ({
+          name,
+          ToptalSales: monthly[name] || 0,
+          TotalUsers: 0,
+          amt: monthly[name] || 0,
+        })));
+      }
+    }).catch(() => {});
   }, []);
 
   const fetchDashboardProducts = async () => {
@@ -355,58 +306,65 @@ const Dashboard = () => {
               </tr>
             </thead>
             <tbody>
-              <tr className="bg-white">
-                <td className="px-6 py-3">
-                  <Button className='!w-[35px] !h-[35px] !min-w-[35px] !rounded-full !bg-[#f1f1f1]' onClick={() => isShowOrderedProduct(0)}>
-                    {isOpenOrderedProduct === 0 ? <FaAngleUp className='text-[16px] !text-[rgba(0,0,0,0.8)]' /> : <FaAngleDown className='text-[16px] !text-[rgba(0,0,0,0.8)]' />}
-                  </Button>
-                </td>
-                <td className="px-6 py-4"><span className='text-primary font-[600] '>okaerhgiouero</span></td>
-                <td className="px-6 py-4"><span className='text-primary font-[600]'>okaerhgiouero</span></td>
-                <td className="px-6 py-4">$2999</td>
-                <td className="px-6 py-4 whitespace-nowrap">Roshan Chawal</td>
-                <td className="px-6 py-4">kjfegnjio</td>
-                <td className="px-6 py-4">kjfegnjio</td>
-                <td className="px-6 py-4">kjfegnjio</td>
-                <td className="px-6 py-4">kjfegnjio</td>
-                <td className="px-6 py-4">kjfegnjio</td>
-                <td className="px-6 py-4"><span className='text-primary font-[600]'>okaerhgiouero</span></td>
-                <td className="px-6 py-4"><Badge status='pending' /></td>
-                <td className="px-6 py-4">kjfegnjio</td>
-              </tr>
-
-              {isOpenOrderedProduct === 0 && (
-                <tr>
-                  <td colSpan='13' className='bg-[#f9f9f9] px-6 py-4'>
-                    <div className="relative overflow-x-auto">
-                      <table className="w-full text-sm text-left text-gray-700">
-                        <thead className="text-xs text-gray-900 uppercase bg-gray-100">
-                          <tr>
-                            <th className="px-6 py-3">Product Id</th>
-                            <th className="px-6 py-3 whitespace-nowrap">Product Title</th>
-                            <th className="px-6 py-3 whitespace-nowrap">Image</th>
-                            <th className="px-6 py-3 whitespace-nowrap">Quantity</th>
-                            <th className="px-6 py-3 whitespace-nowrap">Price</th>
-                            <th className="px-6 py-3 whitespace-nowrap">Subtotal</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr className="bg-white">
-                            <td className="px-6 py-4"><span className='text-primary font-[600]'>okaerhgiouero</span></td>
-                            <td className="px-6 py-4"><span className='text-primary font-[600]'>okaerhgiouero</span></td>
-                            <td className="px-6 py-4">
-                              <img src='https://media.istockphoto.com/id/814423752/photo/eye-of-model-with-colorful-art-make-up-close-up.jpg?s=612x612&w=0&k=20&c=l15OdMWjgCKycMMShP8UK94ELVlEGvt7GmB_esHWPYE=' className='w-[40px] h-[40px] object-cover rounded-md' alt='product' />
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">1</td>
-                            <td className="px-6 py-4">$999</td>
-                            <td className="px-6 py-4">$999</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </td>
-                </tr>
-              )}
+              {recentOrders.length === 0 ? (
+                <tr className="bg-white dark:bg-slate-900"><td colSpan='13' className="px-6 py-4 text-center text-sm text-gray-500 dark:text-slate-400">No orders yet</td></tr>
+              ) : recentOrders.map((order, idx) => (
+                <React.Fragment key={order._id || idx}>
+                  <tr className="bg-white dark:bg-slate-900">
+                    <td className="px-6 py-3">
+                      <Button className='!w-[35px] !h-[35px] !min-w-[35px] !rounded-full !bg-[#f1f1f1] dark:!bg-slate-800' onClick={() => isShowOrderedProduct(idx)}>
+                        {isOpenOrderedProduct === idx ? <FaAngleUp className='text-[16px] !text-[rgba(0,0,0,0.8)] dark:!text-slate-200' /> : <FaAngleDown className='text-[16px] !text-[rgba(0,0,0,0.8)] dark:!text-slate-200' />}
+                      </Button>
+                    </td>
+                    <td className="px-6 py-4"><span className='text-primary font-[600]'>{order.orderId || order._id}</span></td>
+                    <td className="px-6 py-4"><span className='text-primary font-[600]'>{order.paymentId || '-'}</span></td>
+                    <td className="px-6 py-4">{order.items?.length || 0} items</td>
+                    <td className="px-6 py-4 whitespace-nowrap">{order.shippingAddress?.fullName || '-'}</td>
+                    <td className="px-6 py-4">{order.shippingAddress?.phone || '-'}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">{order.shippingAddress ? `${order.shippingAddress.street || ''} ${order.shippingAddress.city || ''}`.trim() || '-' : '-'}</td>
+                    <td className="px-6 py-4">{order.shippingAddress?.zipCode || '-'}</td>
+                    <td className="px-6 py-4">Rs.{Number(order.totalAmount || 0).toLocaleString('en-IN')}</td>
+                    <td className="px-6 py-4">{order.shippingAddress?.email || order.userId?.email || '-'}</td>
+                    <td className="px-6 py-4"><span className='text-primary font-[600]'>{typeof order.userId === 'object' ? (order.userId?._id || order.userId?.email || '-') : (order.userId || '-')}</span></td>
+                    <td className="px-6 py-4"><Badge status={order.orderStatus || 'pending'} /></td>
+                    <td className="px-6 py-4 whitespace-nowrap">{order.createdAt ? new Date(order.createdAt).toISOString().slice(0, 10) : '-'}</td>
+                  </tr>
+                  {isOpenOrderedProduct === idx && (
+                    <tr>
+                      <td colSpan='13' className='bg-[#f9f9f9] dark:bg-slate-800 px-6 py-4'>
+                        <div className="relative overflow-x-auto">
+                          <table className="w-full text-sm text-left text-gray-700">
+                            <thead className="text-xs text-gray-900 uppercase bg-gray-100">
+                              <tr>
+                                <th className="px-6 py-3">Product Id</th>
+                                <th className="px-6 py-3 whitespace-nowrap">Product Title</th>
+                                <th className="px-6 py-3 whitespace-nowrap">Image</th>
+                                <th className="px-6 py-3 whitespace-nowrap">Quantity</th>
+                                <th className="px-6 py-3 whitespace-nowrap">Price</th>
+                                <th className="px-6 py-3 whitespace-nowrap">Subtotal</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {(order.items || []).map((item, iidx) => (
+                                <tr key={iidx} className="bg-white dark:bg-slate-900">
+                                  <td className="px-6 py-4"><span className='text-primary font-[600]'>{typeof item.product === 'object' ? item.product?._id : item.product}</span></td>
+                                  <td className="px-6 py-4"><span className='text-primary font-[600]'>{item.name || '-'}</span></td>
+                                  <td className="px-6 py-4">
+                                    <img src={item.image || item.product?.images?.[0] || '/placeholder.svg'} className='w-[40px] h-[40px] object-cover rounded-md' alt='product' />
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap">{item.quantity || 0}</td>
+                                  <td className="px-6 py-4">Rs.{Number(item.price || 0).toLocaleString('en-IN')}</td>
+                                  <td className="px-6 py-4">Rs.{Number((item.price || 0) * (item.quantity || 0)).toLocaleString('en-IN')}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              ))}
             </tbody>
           </table>
         </div>

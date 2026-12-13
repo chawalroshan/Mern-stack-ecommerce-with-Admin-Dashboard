@@ -20,7 +20,7 @@ import { FiEdit } from "react-icons/fi";
 import { FaRegEye } from "react-icons/fa6";
 import { FaRegTrashCan } from "react-icons/fa6";
 import SearchBox from '../../components/SearchBox/SearchBox';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, deleteData, postData } from '../../utils/api';
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 

@@ -33,6 +33,7 @@ import {
   getMyList as apiGetMyList
 } from './utils/api'
 import Address from './Pages/Address/Address'
+import AIAssistant from './components/AIAssistant/AIAssistant'
 
 
 const MyContext = createContext();
@@ -69,6 +70,25 @@ function App() {
     setSelectedProduct(null);
   };
 
+  // CMS site settings (public): logo, store name, announcement, hero, footer info.
+  const [siteSettings, setSiteSettings] = useState(null);
+
+  useEffect(() => {
+    fetchDataFromApi('/api/site/settings').then((res) => {
+      if (res?.success && res.data) setSiteSettings(res.data);
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!siteSettings) return;
+    if (siteSettings.storeName) document.title = siteSettings.storeName;
+    if (siteSettings.faviconUrl) {
+      const link = document.querySelector("link[rel='icon']") || Object.assign(document.createElement('link'), { rel: 'icon' });
+      link.href = siteSettings.faviconUrl;
+      document.head.appendChild(link);
+    }
+  }, [siteSettings]);
+
   // Load products from backend
   useEffect(() => {
     console.log('App.js: Initial load');
@@ -79,8 +99,13 @@ function App() {
 
   // ================== WISHLIST FUNCTIONS ==================
 
+  // Auth decisions must read the token, not React state: isLogin lags a render
+  // behind setIsLogin(true), so closures captured at login/refresh time saw
+  // isLogin=false and silently took the guest path (backend wishlist never loaded).
+  const hasAuthToken = () => !!localStorage.getItem('accessToken');
+
   const loadMyList = async () => {
-    if (!isLogin) {
+    if (!hasAuthToken()) {
       // For guest users, try to load from localStorage
       const savedWishlist = localStorage.getItem(WISHLIST_STORAGE_KEY);
       if (savedWishlist) {
@@ -176,7 +201,7 @@ function App() {
       return;
     }
     
-    if (!isLogin) {
+    if (!hasAuthToken()) {
       // For guest users, save to localStorage
       const newItem = {
         _id: 'temp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
@@ -247,7 +272,7 @@ function App() {
     // Save to localStorage immediately
     localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(updatedWishlist));
     
-    if (!isLogin) {
+    if (!hasAuthToken()) {
       // For guest users, we're already done
       openAlertBox({ type: 'success', msg: 'Removed from wishlist!' });
       return;
@@ -276,10 +301,13 @@ function App() {
 
   // Sync guest wishlist to backend
   const syncGuestWishlistToBackend = async () => {
-    if (!isLogin || myList.length === 0) return;
-    
-    // Check if there are any guest items to sync
-    const guestItems = myList.filter(item => item.isGuest);
+    if (!hasAuthToken()) return;
+
+    // Read guest items from localStorage (state in this closure may be stale/empty
+    // right after login, when this runs via setTimeout from handleUserLogin).
+    let storedItems = [];
+    try { storedItems = JSON.parse(localStorage.getItem(WISHLIST_STORAGE_KEY) || '[]'); } catch { storedItems = []; }
+    const guestItems = (storedItems.length ? storedItems : myList).filter(item => item.isGuest);
     
     if (guestItems.length === 0) return;
     
@@ -953,6 +981,10 @@ function App() {
     handleCloseProductDetailsModal,
     setSelectedProduct,
 
+    // CMS values
+    siteSettings,
+    setSiteSettings,
+
     // Wishlist values
     myList,
     setMyList,
@@ -988,6 +1020,7 @@ function App() {
             <Route path='/address' element={<Address />} />
           </Routes>
           <Footer />
+          <AIAssistant />
 
           <Toaster />
 

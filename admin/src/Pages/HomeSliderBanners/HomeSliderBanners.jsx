@@ -13,7 +13,7 @@ import Pagination from '@mui/material/Pagination';
 import { FiEdit } from "react-icons/fi";
 import { FaRegEye, FaRegTrashCan } from "react-icons/fa6";
 import SearchBox from '../../components/SearchBox/SearchBox';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, deleteData } from '../../utils/api';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };

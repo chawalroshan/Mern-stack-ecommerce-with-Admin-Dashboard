@@ -10,7 +10,7 @@ import Button from '@mui/material/Button';
 import { MdCloudUpload } from "react-icons/md";
 import TextField from '@mui/material/TextField';
 import Stack from '@mui/material/Stack';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, postData } from '../../utils/api';
 
 const AddProduct = () => {

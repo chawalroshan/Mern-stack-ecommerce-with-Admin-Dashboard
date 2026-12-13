@@ -3,8 +3,8 @@ import { useContext } from 'react';
 import { useState } from 'react';
 import { FaCloudUploadAlt } from "react-icons/fa";
 import CircularProgress from '@mui/material/CircularProgress';
-import { editData, postData, fetchDataFromApi, uploadImages } from '../../utils/api';
-import { MyContext } from '../../App';
+import { editData, postData, fetchDataFromApi } from '../../utils/api';
+import { MyContext } from '../../context/MyContext';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '@mui/material/Button';
@@ -324,12 +324,21 @@ const Profile = () => {
                 }
             }
 
-            uploadImages('/api/user/user-avatar', formData, true).then((response) => {
+            // Server route is PUT /api/user/user-avatar (uploadImages helper does POST -> 404).
+            // Response body is { _id, avatar } at top level, not response.data.avatar.
+            editData('/api/user/user-avatar', formData, true).then((response) => {
                 setUploading(false);
-                let avatar = [];
-                avatar.push(response.data.avatar);
-                setPreviews
-                console.log(response);
+                const avatar = response?.avatar;
+                if (avatar) {
+                    setPreviews([avatar]);
+                    context.setUserData({ ...context.userData, avatar });
+                    context.openAlertBox({ type: 'success', msg: 'Avatar updated' });
+                } else {
+                    context.openAlertBox({ type: 'error', msg: response?.message || 'Avatar upload failed' });
+                }
+            }).catch(() => {
+                setUploading(false);
+                context.openAlertBox({ type: 'error', msg: 'Avatar upload failed' });
             });
 
 
@@ -366,8 +375,9 @@ const Profile = () => {
                                     ))
                                 ) : (
                                     <img
-                                        src={'/Sample_User_Icon.png'}
+                                        src={'/placeholder.svg'}
                                         className="w-full h-full object-cover"
+                                        alt='User avatar'
                                     />
                                 )}
                             </>

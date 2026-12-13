@@ -7,7 +7,7 @@ import { IoMdClose } from "react-icons/io";
 import Button from '@mui/material/Button';
 import { MdCloudUpload } from "react-icons/md";
 import { deleteImages, editData, fetchDataFromApi } from '../../utils/api';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 
 const EditCategory = () => {
   const context = useContext(MyContext);

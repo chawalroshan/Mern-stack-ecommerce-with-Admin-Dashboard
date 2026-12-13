@@ -10,18 +10,21 @@ const MyList = () => {
   const { myList, myListLoading, removeFromMyList, isLogin, openAlertBox } = useContext(MyContext);
   const [loading, setLoading] = useState(true);
 
+  // Token is the source of truth (isLogin state can lag behind right after login)
+  const loggedIn = isLogin || !!localStorage.getItem('accessToken');
+
   useEffect(() => {
-    if (!isLogin) {
+    if (!loggedIn) {
       openAlertBox({ type: 'error', msg: 'Please login to view your wishlist' });
     }
     setLoading(false);
-  }, [isLogin]);
+  }, [loggedIn]);
 
   const handleRemoveItem = async (itemId, productId) => {
     await removeFromMyList(itemId, productId);
   };
 
-  if (!isLogin) {
+  if (!loggedIn) {
     return (
       <section className='py-10 w-full'>
         <div className='container'>

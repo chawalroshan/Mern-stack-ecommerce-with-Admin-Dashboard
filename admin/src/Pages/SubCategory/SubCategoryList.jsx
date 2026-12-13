@@ -15,7 +15,7 @@ import { FiEdit, FiSearch } from "react-icons/fi";
 import { FaRegEye, FaRegTrashCan, FaPlus } from "react-icons/fa6";
 import { Link } from 'react-router-dom';
 import Chip from '@mui/material/Chip';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, deleteData } from '../../utils/api';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };

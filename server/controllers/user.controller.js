@@ -308,7 +308,7 @@ export async function googleLoginController(request, response) {
 }
 
 
-export async function loginUserController(request, response) {
+export async function loginUserController(request, response, { requireAdmin = false } = {}) {
     try {
         const { email, password } = request.body;
 
@@ -347,10 +347,18 @@ export async function loginUserController(request, response) {
             });
         }
 
-        const checkPassword = await bcryptjs.compare(password, user.password);
+        const checkPassword = await bcryptjs.compare(password, user.password ?? '');
         if (!checkPassword) {
             return response.status(400).json({
                 message: 'Check your password',
+                error: true,
+                success: false
+            });
+        }
+
+        if (requireAdmin && user.role !== 'ADMIN') {
+            return response.status(403).json({
+                message: 'Admin access only. This account cannot sign in to the admin panel.',
                 error: true,
                 success: false
             });
@@ -378,7 +386,9 @@ export async function loginUserController(request, response) {
             success: true,
             data: {
                 accessToken,
-                refreshToken
+                refreshToken,
+                role: user.role,
+                user: { id: user._id, name: user.name, email: user.email, role: user.role }
             }
         });
 
@@ -389,6 +399,11 @@ export async function loginUserController(request, response) {
             success: false
         });
     }
+}
+
+// Admin panel login: same credentials, but only role === 'ADMIN' may enter.
+export async function adminLoginController(request, response) {
+    return loginUserController(request, response, { requireAdmin: true });
 }
 
 
@@ -802,7 +817,22 @@ export async function refreshToken(request, response) {
     }
 }
 
-//get login user details 
+// Admin: list users for the Users page (was hardcoded fake rows in admin).
+export async function getAllUsersController(request, response) {
+    try {
+        const me = await UserModel.findById(request.userId).select('role');
+        if (me?.role !== 'ADMIN') {
+            return response.status(403).json({ message: 'Admin access only', error: true, success: false });
+        }
+        // ponytail: 200-row cap, real pagination when the admin Users page needs it
+        const users = await UserModel.find().select('-password -refresh_token').sort({ createdAt: -1 }).limit(200).lean();
+        return response.json({ message: 'All users', data: users, error: false, success: true });
+    } catch (error) {
+        return response.status(500).json({ message: error.message || 'Something went wrong', error: true, success: false });
+    }
+}
+
+//get login user details
 export async function userDetails(request, response) {
     try {
         const userId = request.userId;

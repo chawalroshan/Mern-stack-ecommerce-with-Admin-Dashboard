@@ -8,7 +8,7 @@ import { MdCloudUpload } from "react-icons/md";
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { postData } from '../../utils/api';
 
 const AddHomeSlide = () => {

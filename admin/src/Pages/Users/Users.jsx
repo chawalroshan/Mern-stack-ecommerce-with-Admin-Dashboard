@@ -1,5 +1,6 @@
 import Button from '@mui/material/Button';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import { fetchDataFromApi } from '../../utils/api';
 import { FaPlus } from "react-icons/fa";
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -17,7 +18,7 @@ import Pagination from '@mui/material/Pagination';
 import { FiEdit, FiMail, FiPhone, FiCalendar } from "react-icons/fi";
 import { FaRegEye, FaRegTrashCan } from "react-icons/fa6";
 import SearchBox from '../../components/SearchBox/SearchBox';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
@@ -30,7 +31,13 @@ const columns = [
 ];
 
 const Users = () => {
-  const context = useContext(MyContext);
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetchDataFromApi('/api/user/all-users').then((res) => {
+      if (res?.success && Array.isArray(res.data)) setUsers(res.data);
+    }).catch(() => {});
+  }, []);
 
   return (
     <div className="card my-4 shadow-md bg-white p-5 rounded-md">
@@ -61,35 +68,37 @@ const Users = () => {
           </TableHead>
 
           <TableBody>
-            {[1, 2, 3, 4, 5, 6, 7].map((row, idx) => (
-              <TableRow hover role="checkbox" tabIndex={-1} key={idx}>
+            {users.length === 0 ? (
+              <TableRow><TableCell colSpan={6} align="center">No users found</TableCell></TableRow>
+            ) : users.map((user, idx) => (
+              <TableRow hover role="checkbox" tabIndex={-1} key={user._id || idx}>
                 <TableCell padding="checkbox">
                   <Checkbox {...label} size='small' />
                 </TableCell>
                 <TableCell>
                   <img
-                    src='https://randomuser.me/api/portraits/men/75.jpg'
+                    src={user.avatar || '/placeholder.svg'}
                     alt='User'
                     style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: '50%' }}
                   />
                 </TableCell>
-                <TableCell>John Doe</TableCell>
+                <TableCell>{user.name}</TableCell>
                 <TableCell>
                   <div className='flex items-center gap-2'>
                     <FiMail className='text-gray-500 text-[16px]' />
-                    <span>john.doe@example.com</span>
+                    <span>{user.email}</span>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div className='flex items-center gap-2'>
                     <FiPhone className='text-gray-500 text-[16px]' />
-                    <span>+91-9876543210</span>
+                    <span>{user.mobile || '-'}</span>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div className='flex items-center gap-2'>
                     <FiCalendar className='text-gray-500 text-[16px]' />
-                    <span>2025-08-03</span>
+                    <span>{user.createdAt ? new Date(user.createdAt).toISOString().slice(0, 10) : '-'}</span>
                   </div>
                 </TableCell>
                 <TableCell align="right">
@@ -118,7 +127,7 @@ const Users = () => {
       </TableContainer>
 
       <div className='flex items-center justify-center mt-5'>
-        <Pagination count={10} color="primary" />
+        <Pagination count={Math.max(1, Math.ceil(users.length / 10))} color="primary" />
       </div>
     </div>
   );

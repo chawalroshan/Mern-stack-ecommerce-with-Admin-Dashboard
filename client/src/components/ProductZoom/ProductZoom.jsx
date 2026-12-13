@@ -45,22 +45,22 @@ const ProductZoom = ({ product }) => {
           direction={'vertical'}
           slidesPerView={5}
           spaceBetween={8}
-          navigation={true}
+          navigation={false}
           modules={[Navigation]}
-          className="zoomProductSliderThumbs h-[400px] md:h-[500px] overflow-hidden"
+          className="zoomProductSliderThumbs h-[420px] md:h-[500px] overflow-hidden"
           ref={zoomSliderSml}
         >
           {imagesToShow.map((image, index) => (
-            <SwiperSlide key={index}>
-              <div 
-                className={`item rounded-md overflow-hidden cursor-pointer group transition-all duration-300 ${slideIndex === index ? 'opacity-100 border-2 border-primary' : 'opacity-50 hover:opacity-80 border border-gray-200'}`} 
+            <SwiperSlide key={index} className="!h-[92px]">
+              <div
+                className={`item w-full h-full rounded-md overflow-hidden cursor-pointer group transition-all duration-300 ${slideIndex === index ? 'opacity-100 border-2 border-primary' : 'opacity-50 hover:opacity-80 border border-gray-200'}`}
                 onClick={() => handleThumbClick(index)}
               >
-                <div className="relative w-full h-full min-h-[80px]">
-                  <img 
-                    src={image} 
+                <div className="relative w-full h-full">
+                  <img
+                    src={image}
                     alt={`${product?.name || 'Product'} - View ${index + 1}`}
-                    className='w-full h-full object-cover transition-all duration-300 group-hover:scale-105'
+                    className='absolute inset-0 w-full h-full object-cover transition-all duration-300 group-hover:scale-105'
                     loading="lazy"
                   />
                 </div>
@@ -87,10 +87,10 @@ const ProductZoom = ({ product }) => {
                 onClick={() => handleThumbClick(index)}
               >
                 <div className="relative w-full h-20">
-                  <img 
-                    src={image} 
+                  <img
+                    src={image}
                     alt={`${product?.name || 'Product'} - View ${index + 1}`}
-                    className='w-full h-full object-cover transition-all duration-300 group-hover:scale-105'
+                    className='absolute inset-0 w-full h-full object-cover transition-all duration-300 group-hover:scale-105'
                     loading="lazy"
                   />
                 </div>
@@ -100,8 +100,8 @@ const ProductZoom = ({ product }) => {
         </Swiper>
       </div>
 
-      {/* Main Image Zoom Container */}
-      <div className="zoomContainer w-full md:w-[88%] h-[300px] md:h-[500px] overflow-hidden rounded-md bg-gray-100 order-1 md:order-2">
+      {/* Main Image Zoom Container — fixed aspect stage so every image fits the same frame */}
+      <div className="zoomContainer relative w-full md:w-[88%] aspect-[4/3] max-h-[560px] overflow-hidden rounded-md bg-white border border-gray-200 order-1 md:order-2">
         {imagesToShow.length > 0 ? (
           <Swiper
             ref={zoomSliderBig}
@@ -120,13 +120,13 @@ const ProductZoom = ({ product }) => {
           >
             {imagesToShow.map((image, index) => (
               <SwiperSlide key={index}>
-                <div className="w-full h-full flex items-center justify-center p-2">
-                  <InnerImageZoom 
+                <div className="w-full h-full p-2">
+                  <InnerImageZoom
                     zoomType="hover"
                     zoomScale={1.5}
                     src={image}
                     alt={`${product?.name || 'Product'} - Main View ${index + 1}`}
-                    className="w-full h-full object-contain max-h-full max-w-full"
+                    className="w-full h-full"
                     zoomSrc={image}
                   />
                 </div>
@@ -158,7 +158,7 @@ const ProductZoom = ({ product }) => {
 
         {/* Image Counter */}
         {imagesToShow.length > 0 && (
-          <div className="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full z-10">
+          <div className="absolute bottom-3 left-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full z-10">
             {slideIndex + 1} / {imagesToShow.length}
           </div>
         )}

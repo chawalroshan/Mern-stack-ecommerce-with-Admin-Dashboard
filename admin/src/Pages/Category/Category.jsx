@@ -14,7 +14,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Pagination from '@mui/material/Pagination';
 import { FiEdit } from "react-icons/fi";
 import { FaRegEye, FaRegTrashCan, FaChevronRight } from "react-icons/fa6";
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, deleteData } from '../../utils/api';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };

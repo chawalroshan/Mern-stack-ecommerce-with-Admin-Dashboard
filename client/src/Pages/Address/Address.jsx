@@ -1,27 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { Button, CircularProgress, Radio, Dialog, AppBar, Toolbar, IconButton, Typography, Slide } from '@mui/material';
-import { Collapse } from 'react-collapse';
+import React, { useState, useEffect, useContext } from 'react';
+import { Button, Radio, Dialog, AppBar, Toolbar, IconButton, Typography, Slide } from '@mui/material';
 import { IoMdClose } from "react-icons/io";
 import AccountSidebar from '../../components/AccountSidebar/AccountSidebar';
 import { postData, fetchDataFromApi } from '../../utils/api';
+import { MyContext } from '../../App';
 
 const Address = () => {
+  const context = useContext(MyContext);
+
   // Modal state
   const [isOpenModal, setIsOpenModal] = useState({
     open: false,
     model: ''
   });
 
-  // State for change password
-  const [isChangePasswordFromShow, setIsChangePasswordFromShow] = useState(false);
-  const [changePassword, setChangePassword] = useState({
-    newPassword: '',
-    confirmPassword: ''
-  });
-
   // State for address management
   const [addresses, setAddresses] = useState([]);
   const [selectedAddress, setSelectedAddress] = useState('');
+  const [userId, setUserId] = useState(localStorage.getItem('userId') || '');
   const [addressForm, setAddressForm] = useState({
     address_line: '',
     city: '',
@@ -32,27 +28,13 @@ const Address = () => {
   });
 
   // Loading states
-  const [isLoading2, setIsLoading2] = useState(false);
   const [isLoadingAddress, setIsLoadingAddress] = useState(false);
-
-  // Validation states
-  const [validValue2, setValidValue2] = useState(false);
-  const [status, setStatus] = useState(null);
-
-  // User ID state
-  const [userId, setUserId] = useState('');
 
   const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
   const Transition = React.forwardRef(function Transition(props, ref) {
     return <Slide direction="up" ref={ref} {...props} />;
   });
-
-  // Load user ID on component mount
-  useEffect(() => {
-    const userId = localStorage.getItem('userId');
-    setUserId(userId);
-  }, []);
 
   // Load user addresses
   const loadAddresses = async () => {
@@ -102,53 +84,21 @@ const Address = () => {
     }
   };
 
-  // Handle change password input changes
-  const onChangePasswordInput = (e) => {
-    const { name, value } = e.target;
-    setChangePassword(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    
-    // Validate password confirmation
-    if (name === 'confirmPassword') {
-      setValidValue2(value === changePassword.newPassword && value.length >= 6);
-    } else if (name === 'newPassword') {
-      setValidValue2(value === changePassword.confirmPassword && value.length >= 6);
-    }
-  };
-
-  // Handle change password submission
-  const handleSubmitChangePassword = async (e) => {
-    e.preventDefault();
-    if (changePassword.newPassword !== changePassword.confirmPassword) {
-      alert('Passwords do not match');
-      return;
-    }
-    setIsLoading2(true);
-    // Add change password logic here
-    setTimeout(() => {
-      setIsLoading2(false);
-      setChangePassword({ newPassword: '', confirmPassword: '' });
-      setIsChangePasswordFromShow(false);
-    }, 1000);
-  };
-
-  // Handle address form submission
+  // Handle address form submission — single toast, no re-render loop
   const handleAddressSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Validation
     const requiredFields = ['address_line', 'city', 'state', 'pincode', 'country', 'mobile'];
     for (let field of requiredFields) {
       if (!addressForm[field]) {
-        alert(`Please fill in ${field.replace('_', ' ')}`);
+        context.openAlertBox({ type: 'error', msg: `Please fill in ${field.replace('_', ' ')}` });
         return;
       }
     }
 
+    if (isLoadingAddress) return; // prevent double-submit
     setIsLoadingAddress(true);
-    setStatus(null);
 
     try {
       const payload = {
@@ -157,9 +107,9 @@ const Address = () => {
       };
 
       const response = await postData('/api/address/add', payload);
-      
+
       if (response.success) {
-        setStatus('success');
+        context.openAlertBox({ type: 'success', msg: 'Address added successfully' });
         setAddressForm({
           address_line: '',
           city: '',
@@ -169,19 +119,13 @@ const Address = () => {
           mobile: ''
         });
         loadAddresses(); // Reload addresses
-        // Close modal after successful submission
-        setTimeout(() => {
-          setIsOpenModal({ open: false, model: '' });
-          setStatus(null);
-        }, 1000);
+        setIsOpenModal({ open: false, model: '' }); // close modal immediately
       } else {
-        setStatus('error');
-        // Clear error message after 5 seconds
-        setTimeout(() => setStatus(null), 5000);
+        context.openAlertBox({ type: 'error', msg: response.message || 'Failed to add address' });
       }
     } catch (error) {
       console.error('Error adding address:', error);
-      setStatus('error');
+      context.openAlertBox({ type: 'error', msg: 'Error adding address' });
     } finally {
       setIsLoadingAddress(false);
     }
@@ -201,9 +145,6 @@ const Address = () => {
           <div className="card bg-white p-5 shadow-md rounded-md mb-5">
             <div className='flex items-center justify-between'>
               <h2 className='text-[18px] font-bold'>My Addresses</h2>
-              <Button className='!ml-auto' onClick={()=>setIsChangePasswordFromShow(!isChangePasswordFromShow)}>
-                Change Password
-              </Button>
             </div>
             <br />
 
@@ -294,80 +235,6 @@ const Address = () => {
             )}
           </div>
 
-
-          {/* Change Password Section */}
-          {isChangePasswordFromShow === true && (
-            <Collapse isOpened={isChangePasswordFromShow} className='mb-3'>
-              <div className="card bg-white p-5 shadow-md rounded-md">
-                <div className='flex items-center pb-3'>
-                  <h2 className='pb-3'>Change Password</h2>
-                </div>
-                <div className='text-sm text-gray-600 mb-3'>
-                  Changing password for: <strong>{localStorage.getItem('userEmail') || 'Loading...'}</strong>
-                  {!localStorage.getItem('userEmail') && (
-                    <span className='text-red-500 ml-2'>⚠️ Email not found in localStorage</span>
-                  )}
-                </div>
-                <hr />
-                <form className='mt-8' onSubmit={handleSubmitChangePassword}>
-                  <div className='flex items-center gap-5'>
-                    <div className='w-[50%]'>
-                      <TextField
-                        label="New Password"
-                        variant="outlined"
-                        size='small'
-                        name='newPassword'
-                        type='password'
-                        value={changePassword.newPassword}
-                        disabled={isLoading2}
-                        className='w-full'
-                        onChange={onChangePasswordInput}
-                      />
-                    </div>
-                  </div>
-                  <div className='flex items-center mt-4 gap-5'>
-                    <div className='w-[50%]'>
-                      <TextField
-                        label="Confirm Password"
-                        variant="outlined"
-                        size='small'
-                        name='confirmPassword'
-                        type='password'
-                        value={changePassword.confirmPassword}
-                        disabled={isLoading2}
-                        className='w-full'
-                        onChange={onChangePasswordInput}
-                      />
-                    </div>
-                  </div>
-                  <br />
-                  <div className='flex items-center gap-4'>
-                    <Button
-                      type='submit'
-                      disabled={!validValue2 || isLoading2}
-                      className='btn-org btn-lg w-[140px] cursor-pointer'
-                    >
-                      {isLoading2 ? (
-                        <>
-                          <CircularProgress size={20} color="inherit" />
-                          &nbsp;Saving...
-                        </>
-                      ) : (
-                        "Change Password"
-                      )}
-                    </Button>
-                    <Button
-                      type='button'
-                      className='btn-org btn-border btn-lg w-[100px]'
-                      onClick={() => setChangePassword({ newPassword: "", confirmPassword: "" })}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
-              </div>
-            </Collapse>
-          )}
         </div>
       </div>
 
@@ -471,9 +338,6 @@ const Address = () => {
             </div>
 
             <hr className="my-5" />
-
-            {status === 'success' && <p className="text-green-600 mb-3">Address added successfully!</p>}
-            {status === 'error' && <p className="text-red-600 mb-3">Failed to add address. Try again.</p>}
 
             <Button
               type="submit"

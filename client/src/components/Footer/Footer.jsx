@@ -47,13 +47,16 @@ const Footer = () => {
             if (response.success && response.data) {
                 setSiteInfo(response.data);
                 if (response.data.socialLinks) {
-                    setSocialLinks(response.data.socialLinks);
+                    // Empty CMS links fall back to '#' so icons don't navigate to ''
+                    const links = { ...response.data.socialLinks };
+                    Object.keys(links).forEach((k) => { if (!links[k]) links[k] = '#'; });
+                    setSocialLinks(links);
                 }
             } else {
                 // Fallback to default info if API fails
                 setSiteInfo({
-                    storeName: "Classyshop - Mega Super Store",
-                    address: "507-Union Trade Centre France",
+                    storeName: "MannerStyle",
+                    address: "Kathmandu, Nepal",
                     email: "sales@virtualcompany.com",
                     phone: "(+977) 9843863054",
                     supportHours: "24/7",
@@ -64,8 +67,8 @@ const Footer = () => {
             console.error('Error fetching site info:', error);
             // Default info
             setSiteInfo({
-                storeName: "Classyshop - Mega Super Store",
-                address: "507-Union Trade Centre France",
+                storeName: "MannerStyle",
+                address: "Kathmandu, Nepal",
                 email: "sales@virtualcompany.com",
                 phone: "(+977) 9843863054",
                 supportHours: "24/7",
@@ -200,9 +203,9 @@ const Footer = () => {
                         <div className='part1 w-full md:w-[25%] mb-6 md:mb-0 md:border-r border-[#4c4c4c] md:pr-6'>
                             <h2 className='text-[18px] font-[600] mb-4'>Contact us</h2>
                             <p className='text-[13px] font-[400] mb-2'>
-                                {siteInfo?.storeName || "Classyshop - Mega Super Store"}
+                                {siteInfo?.storeName || "MannerStyle"}
                                 <br />
-                                {siteInfo?.address || "507-Union Trade Centre France"}
+                                {siteInfo?.address || "Kathmandu, Nepal"}
                             </p>
                             <Link
                                 className='link text-[13px] text-black hover:text-primary block mb-2'
@@ -336,13 +339,9 @@ const Footer = () => {
                     {/* Payment Methods */}
                     <div className='paymentMethods flex items-center gap-2'>
                         {paymentMethods.map((method, index) => (
-                            <img
-                                key={index}
-                                src={method.image}
-                                alt={method.name}
-                                className='w-[40px] md:w-[50px]'
-                                title={method.name}
-                            />
+                            <span key={index} className='px-2 py-1 rounded border border-[rgba(0,0,0,0.2)] text-[10px] font-bold uppercase' title={method.name}>
+                                {method.name}
+                            </span>
                         ))}
                     </div>
                 </div>
