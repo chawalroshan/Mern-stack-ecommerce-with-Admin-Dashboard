@@ -62,7 +62,7 @@ const CartItems = ({ item, context }) => {
     const itemTotal = (item.price || 0) * (item.quantity || 1);
     const mainImage = item.images && item.images[0] 
         ? item.images[0] 
-        : 'https://via.placeholder.com/150x150?text=No+Image';
+        : '/images/product-placeholder.svg';
 
     const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
     const quantities = Array.from({ length: Math.min(item.countInStock || 10, 10) }, (_, i) => i + 1);

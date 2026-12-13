@@ -5,6 +5,7 @@ import sendEmailFun from "../config/sendEmail.js";
 import verificationEmail from "../utils/verifyEmailTemplate.js";
 import generateAccessToken from "../utils/generateAccessToken.js";
 import generateRefreshToken from "../utils/generateRefreshToken.js";
+import { OAuth2Client } from 'google-auth-library';
 
 import { v2 as cloudinary } from 'cloudinary';
 import fs from 'fs';
@@ -188,7 +189,126 @@ export async function verifyEmailController(request, response) {
 }
 
 
-export async function loginUserController(request, response) {
+const googleClient = new OAuth2Client();
+
+export async function googleLoginController(request, response) {
+    const { credential } = request.body || {};
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+
+    if (!credential || typeof credential !== 'string') {
+        return response.status(400).json({
+            message: 'Google credential is required',
+            error: true,
+            success: false
+        });
+    }
+
+    if (!clientId || clientId.startsWith('your-')) {
+        return response.status(503).json({
+            message: 'Google login is not configured on the server',
+            error: true,
+            success: false
+        });
+    }
+
+    let payload;
+    try {
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: clientId
+        });
+        payload = ticket.getPayload();
+    } catch {
+        return response.status(401).json({
+            message: 'Invalid or expired Google credential',
+            error: true,
+            success: false
+        });
+    }
+
+    if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+        return response.status(401).json({
+            message: 'Google account must have a verified email',
+            error: true,
+            success: false
+        });
+    }
+
+    try {
+        const email = payload.email.toLowerCase();
+        let user = await UserModel.findOne({ googleId: payload.sub });
+
+        if (!user) {
+            user = await UserModel.findOne({ email });
+        }
+
+        if (user?.googleId && user.googleId !== payload.sub) {
+            return response.status(409).json({
+                message: 'This email is linked to a different Google account',
+                error: true,
+                success: false
+            });
+        }
+
+        if (user && user.status !== 'Active') {
+            return response.status(403).json({
+                message: 'Contact the admin',
+                error: true,
+                success: false
+            });
+        }
+
+        if (!user) {
+            user = new UserModel({
+                name: payload.name || email.split('@')[0],
+                email,
+                googleId: payload.sub,
+                avatar: payload.picture || '',
+                verify_email: true
+            });
+        } else {
+            user.googleId = payload.sub;
+            user.verify_email = true;
+            if (!user.avatar && payload.picture) user.avatar = payload.picture;
+        }
+
+        user.last_login_date = new Date();
+        await user.save();
+
+        const accessToken = await generateAccessToken(user._id);
+        const refreshToken = await generateRefreshToken(user._id);
+        const cookieOptions = {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax'
+        };
+
+        response.cookie('accessToken', accessToken, cookieOptions);
+        response.cookie('refreshToken', refreshToken, cookieOptions);
+
+        return response.json({
+            message: 'Login successfully',
+            error: false,
+            success: true,
+            data: { accessToken, refreshToken },
+            user: {
+                name: user.name,
+                email: user.email,
+                avatar: user.avatar
+            }
+        });
+    } catch (error) {
+        console.error('Google login error:', error.message);
+        return response.status(500).json({
+            message: 'Unable to complete Google login',
+            error: true,
+            success: false
+        });
+    }
+}
+
+
+export async function loginUserController(request, response, { requireAdmin = false } = {}) {
     try {
         const { email, password } = request.body;
 
@@ -219,10 +339,26 @@ export async function loginUserController(request, response) {
         }
 
 
-        const checkPassword = await bcryptjs.compare(password, user.password);
+        if (!user.password) {
+            return response.status(400).json({
+                message: 'This account uses Google login. Continue with Google or reset your password.',
+                error: true,
+                success: false
+            });
+        }
+
+        const checkPassword = await bcryptjs.compare(password, user.password ?? '');
         if (!checkPassword) {
             return response.status(400).json({
                 message: 'Check your password',
+                error: true,
+                success: false
+            });
+        }
+
+        if (requireAdmin && user.role !== 'ADMIN') {
+            return response.status(403).json({
+                message: 'Admin access only. This account cannot sign in to the admin panel.',
                 error: true,
                 success: false
             });
@@ -250,7 +386,9 @@ export async function loginUserController(request, response) {
             success: true,
             data: {
                 accessToken,
-                refreshToken
+                refreshToken,
+                role: user.role,
+                user: { id: user._id, name: user.name, email: user.email, role: user.role }
             }
         });
 
@@ -261,6 +399,11 @@ export async function loginUserController(request, response) {
             success: false
         });
     }
+}
+
+// Admin panel login: same credentials, but only role === 'ADMIN' may enter.
+export async function adminLoginController(request, response) {
+    return loginUserController(request, response, { requireAdmin: true });
 }
 
 
@@ -674,7 +817,22 @@ export async function refreshToken(request, response) {
     }
 }
 
-//get login user details 
+// Admin: list users for the Users page (was hardcoded fake rows in admin).
+export async function getAllUsersController(request, response) {
+    try {
+        const me = await UserModel.findById(request.userId).select('role');
+        if (me?.role !== 'ADMIN') {
+            return response.status(403).json({ message: 'Admin access only', error: true, success: false });
+        }
+        // ponytail: 200-row cap, real pagination when the admin Users page needs it
+        const users = await UserModel.find().select('-password -refresh_token').sort({ createdAt: -1 }).limit(200).lean();
+        return response.json({ message: 'All users', data: users, error: false, success: true });
+    } catch (error) {
+        return response.status(500).json({ message: error.message || 'Something went wrong', error: true, success: false });
+    }
+}
+
+//get login user details
 export async function userDetails(request, response) {
     try {
         const userId = request.userId;

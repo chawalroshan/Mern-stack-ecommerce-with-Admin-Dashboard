@@ -243,7 +243,7 @@ const Orders = () => {
                                                                     <td className="px-6 py-4">{item.name}</td>
                                                                     <td className="px-6 py-4">
                                                                         <img
-                                                                            src={item.image || 'https://via.placeholder.com/50'}
+                                                                            src={item.image || '/placeholder.svg'}
                                                                             alt={item.name}
                                                                             className='w-[40px] h-[40px] object-cover rounded-md'
                                                                         />

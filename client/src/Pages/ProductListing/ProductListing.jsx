@@ -138,11 +138,9 @@ const ProductListing = () => {
       
       // Call the correct API endpoint with proper parameters
       let response;
-      if (filters.category) {
-        // If category filter is applied, use category-specific endpoint
-        response = await fetchDataFromApi(`/api/product/getAllProductsByCatId/${filters.category}`, params);
-      } else if (filters.search) {
-        // If search filter is applied
+      if (filters.search || filters.category) {
+        // getAllProducts now applies search + catId + price/rating/sort server-side,
+        // so combined search+category filters work (the ByCatId endpoint ignored search).
         response = await fetchDataFromApi('/api/product/getAllProducts', params);
       } else {
         // Default: get all products

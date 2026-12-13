@@ -38,7 +38,7 @@ const ProductRecommendations = ({ productId, currentProduct }) => {
                                     <Card className="h-full hover:shadow-lg transition-shadow duration-300">
                                         <div className="relative">
                                             <img 
-                                                src={product.images?.[0] || '/placeholder.jpg'} 
+                                                src={product.images?.[0] || '/images/product-placeholder.svg'} 
                                                 alt={product.name}
                                                 className="w-full h-48 object-cover rounded-t-lg"
                                             />
@@ -111,7 +111,7 @@ const ProductRecommendations = ({ productId, currentProduct }) => {
                                     <Card className="h-full hover:shadow-lg transition-shadow duration-300">
                                         <div className="relative">
                                             <img 
-                                                src={product.images?.[0] || '/placeholder.jpg'} 
+                                                src={product.images?.[0] || '/images/product-placeholder.svg'} 
                                                 alt={product.name}
                                                 className="w-full h-40 object-cover rounded-t-lg"
                                             />

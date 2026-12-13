@@ -1,0 +1,11 @@
+/* Product gallery: make InnerImageZoom actually fill its stage.
+   Without this, .iiz__img renders at natural size (letterboxed/blurry
+   regardless of the container). Stage aspect is set in ProductZoom. */
+.zoomContainer .iiz,
+.zoomContainer .iiz__img {
+  width: 100%;
+  height: 100%;
+}
+.zoomContainer .iiz__img {
+  object-fit: contain;
+}

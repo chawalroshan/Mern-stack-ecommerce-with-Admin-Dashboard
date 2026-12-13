@@ -28,8 +28,25 @@ const Home = () => {
   const totalProducts = context.products?.length || 0;
   const featuredProducts = context.featuredProducts?.length || 0;
 
+  const hero = context.siteSettings?.hero;
+
   return (
     <>
+      {hero?.title && (
+        <section className="container mx-auto px-4 pt-6">
+          <div className="rounded-2xl bg-gradient-to-r from-[#0088de] to-[#1da1f2] text-white px-6 py-8 sm:px-10 flex flex-col sm:flex-row items-center gap-6">
+            <div className="flex-1 text-center sm:text-left">
+              <h2 className="text-[26px] sm:text-[34px] font-bold leading-tight mb-2">{hero.title}</h2>
+              {hero.subtitle && <p className="text-sm sm:text-base opacity-90 mb-4">{hero.subtitle}</p>}
+              {hero.buttonText && hero.buttonLink && (
+                <a href={hero.buttonLink} className="inline-block bg-white text-[#0088de] font-semibold px-5 py-2 rounded-full hover:opacity-90">{hero.buttonText}</a>
+              )}
+            </div>
+            {hero.imageUrl && <img src={hero.imageUrl} alt="" className="w-full sm:w-[280px] h-[160px] object-cover rounded-xl" />}
+          </div>
+        </section>
+      )}
+
       <HomeSlider />
 
       <HomeCatSlider />
@@ -97,7 +114,7 @@ const Home = () => {
                 </div>
             </section>
 
-      {/* Free Shipping Section */}
+      {/* Free Shipping Section — threshold from CMS settings (#5) */}
       <section className="py-8 bg-[#f5f5f5]">
         <div className="container">
           <div className="freeShipping w-full md:w-[80%] mx-auto py-4 px-6 bg-gradient-to-r from-red-500 to-orange-500 text-white flex flex-col md:flex-row items-center justify-between rounded-xl mb-8 shadow-lg">
@@ -105,18 +122,18 @@ const Home = () => {
               <LiaShippingFastSolid className="text-[40px] md:text-[50px]" />
               <div>
                 <span className="text-[18px] md:text-[20px] font-[600] uppercase">Free Shipping</span>
-                <p className="text-[12px] mt-1">On orders over Rs.2000</p>
+                <p className="text-[12px] mt-1">On orders over Rs.{context.siteSettings?.freeShippingThreshold || 2000}</p>
               </div>
             </div>
 
             <div className="col2 text-center md:text-left mb-4 md:mb-0">
               <p className="mb-0 font-[500] text-[14px] md:text-[16px]">
-                Free Delivery Now On Your First Order and over Rs.2000
+                Free Delivery Now On Your First Order and over Rs.{context.siteSettings?.freeShippingThreshold || 2000}
               </p>
             </div>
 
             <div className="col3">
-              <p className="font-[600] text-[24px] md:text-[30px]">Rs.2000*</p>
+              <p className="font-[600] text-[24px] md:text-[30px]">Rs.{context.siteSettings?.freeShippingThreshold || 2000}*</p>
             </div>
           </div>
 
@@ -182,7 +199,7 @@ const Home = () => {
                   <BlogItem 
                     title="Summer Fashion Trends 2024"
                     excerpt="Discover the hottest fashion trends for this summer season"
-                    image="https://images.unsplash.com/photo-1445205170230-053b83016050?w=500"
+                    image="/images/blog-1.svg"
                     date="May 15, 2024"
                   />
                 </SwiperSlide>
@@ -190,7 +207,7 @@ const Home = () => {
                   <BlogItem 
                     title="How to Style Casual Outfits"
                     excerpt="Tips and tricks for perfect casual styling"
-                    image="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w-500"
+                    image="/images/blog-2.svg"
                     date="May 10, 2024"
                   />
                 </SwiperSlide>
@@ -198,7 +215,7 @@ const Home = () => {
                   <BlogItem 
                     title="The Rise of Sustainable Fashion"
                     excerpt="How eco-friendly fashion is changing the industry"
-                    image="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=500"
+                    image="/images/blog-3.svg"
                     date="May 5, 2024"
                   />
                 </SwiperSlide>
@@ -206,7 +223,7 @@ const Home = () => {
                   <BlogItem 
                     title="Accessorizing Your Look"
                     excerpt="Complete your outfit with perfect accessories"
-                    image="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500"
+                    image="/images/blog-4.svg"
                     date="April 28, 2024"
                   />
                 </SwiperSlide>

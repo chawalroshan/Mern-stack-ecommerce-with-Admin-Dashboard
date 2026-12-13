@@ -105,7 +105,7 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
                                 {/* Product Image */}
                                 <div className="relative overflow-hidden">
                                     <img 
-                                        src={product.images?.[0] || '/placeholder.jpg'} 
+                                        src={product.images?.[0] || '/images/product-placeholder.svg'} 
                                         alt={product.name}
                                         className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300"
                                     />

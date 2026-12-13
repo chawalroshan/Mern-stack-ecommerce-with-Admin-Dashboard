@@ -175,14 +175,42 @@ export async function getAllProducts(request, response) {
   try {
 
     const page = parseInt(request.query.page, 10) || 1;
-    let perPage = parseInt(request.query.perPage, 10);
+    // `limit` is accepted as an alias (header search sends limit, listing sends perPage)
+    let perPage = parseInt(request.query.perPage, 10) || parseInt(request.query.limit, 10);
 
     // fallback if perPage is missing or invalid
     if (Number.isNaN(perPage) || perPage <= 0) {
       perPage = 10;
     }
 
-    const totalPosts = await ProductModel.countDocuments();
+    // Filters the storefront listing + header search actually send.
+    // (Previously `search` was ignored and unfiltered page 1 was always returned.)
+    const filter = {};
+    const search = String(request.query.search || '').trim();
+    if (search) {
+      const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ name: regex }, { brand: regex }, { catName: regex }, { subCat: regex }, { description: regex }];
+    }
+    if (request.query.catId) {
+      filter.$or ? filter.$and = [{ $or: filter.$or }, { $or: [{ category: request.query.catId }, { catId: request.query.catId }] }] : filter.$or = [{ category: request.query.catId }, { catId: request.query.catId }];
+    }
+    const minPrice = parseFloat(request.query.minPrice);
+    const maxPrice = parseFloat(request.query.maxPrice);
+    if (!Number.isNaN(minPrice) || !Number.isNaN(maxPrice)) {
+      filter.price = {};
+      if (!Number.isNaN(minPrice)) filter.price.$gte = minPrice;
+      if (!Number.isNaN(maxPrice)) filter.price.$lte = maxPrice;
+    }
+    const rating = parseFloat(request.query.rating);
+    if (!Number.isNaN(rating) && rating > 0) filter.rating = { $gte: rating };
+
+    const sortFields = ['price', 'name', 'rating', 'createdAt'];
+    const sort = {};
+    if (sortFields.includes(request.query.sort)) {
+      sort[request.query.sort] = request.query.order === 'asc' ? 1 : -1;
+    }
+
+    const totalPosts = await ProductModel.countDocuments(filter);
     const totalPages = perPage ? Math.ceil(totalPosts / perPage) : 0;
 
     // if there are products and requested page is out of range
@@ -194,8 +222,9 @@ export async function getAllProducts(request, response) {
       });
     }
 
-    const products = await ProductModel.find()
+    const products = await ProductModel.find(filter)
       .populate('category')
+      .sort(sort)
       .skip((page - 1) * perPage)
       .limit(perPage)
       .exec();
@@ -205,6 +234,7 @@ export async function getAllProducts(request, response) {
       error: false,
       success: true,
       products: products,
+      totalPosts: totalPosts,
       totalPages: totalPages,
       page: page,
     });

@@ -54,7 +54,7 @@ const MyListItems = ({ item, onRemove }) => {
     return null;
   }
   
-  const imageUrl = productImages.length > 0 ? productImages[0] : 'https://via.placeholder.com/150';
+  const imageUrl = productImages.length > 0 ? productImages[0] : '/images/product-placeholder.svg';
 
   const handleAddToCart = () => {
     // Create a proper product object for addToCart
@@ -81,7 +81,7 @@ const MyListItems = ({ item, onRemove }) => {
             className='w-full group-hover:scale-105 transition-all'
             alt={productName}
             onError={(e) => {
-              e.target.src = 'https://via.placeholder.com/150';
+              e.target.src = '/images/product-placeholder.svg';
             }}
           />
         </Link>

@@ -1,6 +1,6 @@
 import Button from '@mui/material/Button';
 import React, { useState, useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { RxDashboard } from "react-icons/rx";
 import { FaRegImage } from "react-icons/fa";
 import { FiUsers } from "react-icons/fi";
@@ -8,16 +8,26 @@ import { RiProductHuntLine } from "react-icons/ri";
 import { TbCategory } from "react-icons/tb";
 import { IoBagCheckOutline } from "react-icons/io5";
 import { IoIosLogOut } from "react-icons/io";
+import { FaCog } from "react-icons/fa";
 import { FaAngleDown } from "react-icons/fa";
 import { Collapse } from 'react-collapse';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import AddHomeSlide from '../../Pages/HomeSliderBanners/addHomeSlide';
 import HomeSliderBanners from '../../Pages/HomeSliderBanners/HomeSliderBanners';
 
 
 const Sidebar = () => {
     const context = useContext(MyContext);//context
+    const navigate = useNavigate();
     const [submenuIndex, setSubmenuIndex] = useState(null);
+
+    const logout = () => {
+        context.setIsLogin(false);
+        context.setUserData(null);
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        navigate('/login');
+    };
 
     const isOpenSubMenu = (index) => {
         setSubmenuIndex(submenuIndex === index ? null : index);
@@ -29,8 +39,16 @@ const Sidebar = () => {
 
             <div className='py-2 w-full'>
                 <Link to='/'>
-                    {/* <img src='https://ecme-react.themenate.net/img/logo/logo-light-full.png' className='w-[120px]' alt="Logo" /> */}
-                    <img src='/mannerLogo.png' className='w-[250px] p-0 m-0 ' alt="Logo" />
+                    {context.siteSettings?.logoUrl ? (
+                        <img src={context.siteSettings.logoUrl} className='h-[52px] w-auto max-w-[230px] object-contain p-0 m-0' alt={context.siteSettings.storeName} />
+                    ) : context.siteSettings?.storeName && context.siteSettings.storeName !== 'MannerStyle' ? (
+                        <div className='h-[52px] flex items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded'>
+                            <div className='w-8 h-8 bg-[#0088de] rounded flex items-center justify-center text-white font-bold text-lg'>{context.siteSettings.storeName.charAt(0).toUpperCase()}</div>
+                            <span className='font-bold text-[18px] text-gray-800 dark:text-white'>{context.siteSettings.storeName}</span>
+                        </div>
+                    ) : (
+                        <img src='/logo.svg' className='h-[52px] w-auto max-w-[230px] object-contain p-0 m-0' alt='Logo' />
+                    )}
                 </Link>
             </div>
 
@@ -171,7 +189,16 @@ const Sidebar = () => {
                 </li>
 
                 <li>
-                    <Button className='w-full !capitalize !justify-start flex items-center !gap-3 text-[14px] !text-[rgba(0,0,0,0.8)] !font-[500] !py-2 hover:!bg-[#f1f1f1]'>
+                    <Link to='/settings'>
+                        <Button className='w-full !capitalize !justify-start flex items-center !gap-3 text-[14px] !text-[rgba(0,0,0,0.8)] !font-[500] !py-2 hover:!bg-[#f1f1f1]'>
+                            <FaCog className='text-[18px]' />
+                            <span>Site Settings (CMS)</span>
+                        </Button>
+                    </Link>
+                </li>
+
+                <li>
+                    <Button onClick={logout} className='w-full !capitalize !justify-start flex items-center !gap-3 text-[14px] !text-[rgba(0,0,0,0.8)] !font-[500] !py-2 hover:!bg-[#f1f1f1]'>
                         <IoIosLogOut className='text-[18px]' />
                         <span>Logout</span>
                     </Button>

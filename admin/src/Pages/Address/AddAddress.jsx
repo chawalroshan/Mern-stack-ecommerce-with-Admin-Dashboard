@@ -1,11 +1,11 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@mui/material';
 import { MdCloudUpload } from "react-icons/md";
-import { fetchDataFromApi, postData } from '../../utils/api';
-import { MyContext } from '../../App';
+import { postData } from '../../utils/api';
+import { MyContext } from '../../context/MyContext';
 
 const AddAddress = () => {
-  const context = useContext(MyContext); // Assuming it has user info or token
+  const context = useContext(MyContext);
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(null); // null | 'success' | 'error'
 

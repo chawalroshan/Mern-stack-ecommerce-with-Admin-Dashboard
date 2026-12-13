@@ -14,7 +14,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Pagination from '@mui/material/Pagination';
 import { FiEdit } from "react-icons/fi";
 import { FaRegEye, FaRegTrashCan, FaChevronRight } from "react-icons/fa6";
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, deleteData } from '../../utils/api';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
@@ -92,7 +92,7 @@ const Category = () => {
               {!hasChildren && <div className="w-4" />}
               <Link to={`/category/${category._id}`}>
                 <img
-                  src={category.images?.[0] || 'https://via.placeholder.com/150'}
+                  src={category.images?.[0] || '/placeholder.svg'}
                   alt={category.name}
                   className="w-[100px] h-[50px] object-contain rounded-md hover:scale-105 transition"
                 />

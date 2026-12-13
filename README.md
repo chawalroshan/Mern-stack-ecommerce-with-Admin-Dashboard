@@ -9,7 +9,7 @@
 Nepmart is a complete e-commerce platform built with the MERN stack (MongoDB, Express.js, React.js, Node.js). It features a customer-facing store, admin dashboard, and secure payment integration with eSewa.
 
 ## ✨ Features
-- User authentication & authorization
+- User authentication & authorization, including Google OAuth login
 - Product catalog with search/filter
 - Shopping cart & wishlist
 - Secure checkout with eSewa payment
@@ -28,32 +28,51 @@ Nepmart is a complete e-commerce platform built with the MERN stack (MongoDB, Ex
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js (v18+)
+- Node.js 22.12+ (Node 24 recommended)
 - MongoDB
 - npm
 
-### Installation
+### Install and configure
+
 ```bash
-# Clone the repository
-git clone <your-repo-url>
-cd "MERN stack Ecommerce Project"
-
-# Install dependencies
 npm install
+```
 
-# Setup environment variables
-# Create .env file in server/
-PORT=8000
-MONGODB_URI=mongodb://localhost:27017/nepmart
-JWT_SECRET=your_jwt_secret
-ESEWA_MERCHANT_ID=EPAYTEST
-ESEWA_SECRET=8gBm/:&EnhH.1/q
+Copy each example file to its local `.env` and fill in your own values:
 
-Running the Application
-# Run all services (server, client, admin)
+- `server/.env.example` → `server/.env`
+- `client/.env.example` → `client/.env`
+- `admin/.env.example` → `admin/.env`
+
+The server template documents every MongoDB, JWT, email, Cloudinary, eSewa, and Google setting. Local `.env` files are ignored by Git. Never commit real credentials.
+
+### Google login
+
+1. In Google Cloud Console, create an **OAuth client ID** of type **Web application**.
+2. Add `http://localhost:5173` to **Authorized JavaScript origins**. No redirect URI is needed for the Google button flow used here.
+3. Set the same client ID as `GOOGLE_CLIENT_ID` in `server/.env` and `VITE_GOOGLE_CLIENT_ID` in `client/.env`.
+4. Restart the server and client after changing either value.
+
+The client receives a Google ID credential. The server verifies it with `google-auth-library` before creating or linking a verified user and issuing the app's normal JWT session. Do not put a Google client secret in any Vite environment file.
+
+### Run
+
+```bash
+# All three apps
 npm run dev
 
-# Or run individually
-npm run server    # Backend on port 8000
-npm run client    # Frontend on port 5173
+# Or individually
+npm run server    # API on port 8000
+npm run client    # Storefront on port 5173
 npm run admin     # Admin panel on port 5174
+```
+
+### QA
+
+```bash
+npm test          # Server and React tests
+npm run lint      # Client and admin lint
+npm run build     # Client and admin production builds
+```
+
+See `TESTING.md` for test conventions.

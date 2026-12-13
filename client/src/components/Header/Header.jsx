@@ -53,7 +53,7 @@ const Header = () => {
     };
 
     const handleWishlistClick = () => {
-        if (context.isLogin) {
+        if (context.isLogin || localStorage.getItem('accessToken')) {
             navigate('/my-list');
         } else {
             context.openAlertBox && context.openAlertBox({ 
@@ -147,9 +147,11 @@ const Header = () => {
                 <div className='container mx-auto px-4'>
                     <div className='flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-0'>
                         <div className='col1 text-center sm:text-left'>
-                            <p className='text-[13px] sm:text-[14px] font-[500] mb-0'>
-                                🚚 Free shipping on orders over {formatCurrency(1000)}
-                            </p>
+                            {context.siteSettings?.announcement?.enabled !== false && (
+                                <p className='text-[13px] sm:text-[14px] font-[500] mb-0'>
+                                    🚚 {context.siteSettings?.announcement?.text || `Free shipping on orders over ${formatCurrency(1000)}`}
+                                </p>
+                            )}
                         </div>
                         <div className='col2'>
                             <ul className='flex items-center gap-3 mb-0 text-sm'>
@@ -181,15 +183,21 @@ const Header = () => {
                         {/* Logo */}
                         <div className='col1 w-full sm:w-[25%] order-1 sm:order-1'>
                             <Link to={'/'} className='logo block'>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary rounded-lg flex items-center justify-center">
-                                        <span className="text-white font-bold text-lg sm:text-xl">M</span>
+                                {context.siteSettings?.logoUrl ? (
+                                    <img src={context.siteSettings.logoUrl} alt={context.siteSettings.storeName || 'Logo'} className='h-12 sm:h-14 w-auto max-w-[260px] object-contain' />
+                                ) : context.siteSettings?.storeName && context.siteSettings.storeName !== 'MannerStyle' ? (
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary rounded-lg flex items-center justify-center shrink-0">
+                                            <span className="text-white font-bold text-lg sm:text-xl">{context.siteSettings.storeName.charAt(0).toUpperCase()}</span>
+                                        </div>
+                                        <div>
+                                            <h1 className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">{context.siteSettings.storeName}</h1>
+                                            <p className="text-xs text-gray-500 hidden sm:block">{context.siteSettings.tagline || ''}</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">MannerStyle</h1>
-                                        <p className="text-xs text-gray-500 hidden sm:block">Premium Shopping</p>
-                                    </div>
-                                </div>
+                                ) : (
+                                    <img src='/logo.svg' alt={context.siteSettings?.storeName || 'MannerStyle'} className='h-12 sm:h-14 w-auto max-w-[260px]' />
+                                )}
                             </Link>
                         </div>
 

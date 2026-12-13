@@ -1,267 +1,141 @@
 import Button from '@mui/material/Button'
 import React, { useContext, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { RiLoginCircleLine } from "react-icons/ri"
-import { FaRegUser } from "react-icons/fa6"
-import { FcGoogle } from "react-icons/fc"
-import { BsFacebook } from "react-icons/bs"
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Checkbox from '@mui/material/Checkbox'
-import { FaRegEye, FaRegEyeSlash } from "react-icons/fa"
-import CircularProgress from '@mui/material/CircularProgress';
-import { MyContext } from '../../App'
+import { FaMoon, FaRegEye, FaRegEyeSlash, FaSun } from "react-icons/fa"
+import CircularProgress from '@mui/material/CircularProgress'
+import { MyContext } from '../../context/MyContext'
 import { postData } from '../../utils/api'
 
-
+// Admin is login-only: no sign-up, no Google/Facebook. Accounts are created
+// in the DB (npm run seed:admin in server/). Server enforces role === 'ADMIN'.
 const Login = () => {
   const [isPasswordShow, setIsPasswordShow] = useState(false)
-  const [loadingGoogle, setLoadingGoogle] = useState(false)
-  const [loadingFacebook, setLoadingFacebook] = useState(false)
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
+  const [formFields, setFormFields] = useState({ email: '', password: '' })
 
-  const [formFields, setFormFields] = useState({
-    email: '',
-    password: ''
-})
+  const context = useContext(MyContext)
+  const navigate = useNavigate()
 
-const context = useContext(MyContext);
-
-const navigate = useNavigate();
-
-
-const forgetPassword = () => {
+  const forgetPassword = () => {
     if (formFields.email === '') {
-        context.openAlertBox({ type: 'error', msg: 'Please enter email' });
-        return;
+      context.openAlertBox({ type: 'error', msg: 'Please enter email' })
+      return
     }
+    localStorage.setItem('userEmail', formFields.email)
+    localStorage.setItem('actionType', 'forgot-password')
+    postData('/api/user/forgot-password', { email: formFields.email }).then((response) => {
+      if (response?.error === false) {
+        context.openAlertBox({ type: 'success', msg: response?.message })
+        navigate('/verify-account')
+      } else {
+        context.openAlertBox({ type: 'error', msg: response?.message })
+      }
+    }).catch(() => context.openAlertBox({ type: 'error', msg: 'Something went wrong' }))
+  }
 
-    context.openAlertBox({ type: 'success', msg: `OTP sent to ${formFields.email}` });
-    localStorage.setItem('userEmail', formFields.email);
-    localStorage.setItem('actionType', 'forgot-password');
+  const onChangeInput = (e) => {
+    const { name, value } = e.target
+    setFormFields({ ...formFields, [name]: value })
+  }
 
-    postData("/api/user/forgot-password", { email: formFields.email })
-        .then((response) => {
-            if (response?.error === false) {
-                context.openAlertBox({ type: 'success', msg: response?.message });
-                navigate('/verify-account');
-                return;
-            } else {
-                context.openAlertBox({ type: 'error', msg: response?.message });
-            }
-        })
-        .catch((err) => {
-            console.error("Forgot Password Error:", err);
-            context.openAlertBox({ type: 'error', msg: 'Something went wrong' });
-        });
-};
+  const validValue = Object.values(formFields).every(el => el)
 
-
-
-const onChangeInput = (e) => {
-    const { name, value } = e.target;
-    setFormFields({
-        ...formFields,
-        [name]: value
-    });
-};
-
-const validValue = Object.values(formFields).every(el => el);
-
-const handleSubmit = (e) => {
-    e.preventDefault();
-
-    console.log("Login attempt started");
-
+  const handleSubmit = (e) => {
+    e.preventDefault()
     if (formFields.email === '') {
-        context.openAlertBox({
-            type: 'error',
-            msg: 'Please add email address'
-        });
-        return false;
+      context.openAlertBox({ type: 'error', msg: 'Please add email address' })
+      return false
     }
-
     if (formFields.password === '') {
-        context.openAlertBox({
-            type: 'error',
-            msg: 'Please enter password'
-        });
-        return false;
+      context.openAlertBox({ type: 'error', msg: 'Please enter password' })
+      return false
     }
+    setIsLoading(true)
+    postData('/api/user/admin-login', formFields)
+      .then((response) => {
+        if (response.success && response.data?.accessToken) {
+          localStorage.setItem('userEmail', formFields.email)
+          localStorage.setItem('accessToken', response.data.accessToken)
+          localStorage.setItem('refreshToken', response.data.refreshToken)
+          context.setIsLogin(true)
+          context.setUserData(response.data.user || null)
+          context.openAlertBox({ type: 'success', msg: response.message || 'Welcome back, admin' })
+          navigate('/')
+        } else {
+          context.openAlertBox({ type: 'error', msg: response.message || 'Login failed!' })
+        }
+      })
+      .catch(() => context.openAlertBox({ type: 'error', msg: 'Something went wrong during login.' }))
+      .finally(() => setIsLoading(false))
+  }
 
-    console.log("Form validation passed, making API call...");
-    setIsLoading(true); // ✅ start loading
-
-    postData('/api/user/login', formFields, { withCredentials: true })
-        .then((response) => {
-            console.log("Login Response:", response);
-
-            // Check if login was successful
-            if (response.success) {
-                // Set localStorage first
-                if (response.data) {
-                    localStorage.setItem("userEmail", formFields.email);
-                    localStorage.setItem("accessToken", response.data.accessToken);
-                    localStorage.setItem("refreshToken", response.data.refreshToken);
-                }
-
-                // Set global auth state
-                context.setIsLogin(true);
-                
-                // Show success message
-                context.openAlertBox({ type: 'success', msg: response.message });
-
-                // Wait a bit for context to update, then navigate
-                setTimeout(() => {
-                    navigate("/");
-                });
-            } else {
-                // Show backend error message
-                context.openAlertBox({ type: 'error', msg: response.message || 'Login failed!' });
-            }
-        })
-        .catch((err) => {
-            console.error("Login Error:", err);
-            // Use backend error message if available
-            const errorMsg = err.response?.data?.message || 'Something went wrong during login.';
-            context.openAlertBox({ type: 'error', msg: errorMsg });
-        })
-        .finally(() => {
-            setIsLoading(false);
-        });
-};
+  const inputCls = 'w-full border border-[rgba(0,0,0,0.15)] dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded-md focus:border-[rgba(0,0,0,0.5)] focus:outline-none px-3 py-2'
 
   return (
-    <section className='bg-white min-h-screen w-full relative overflow-y-auto'>
-
-      <img
-        src='https://static.vecteezy.com/system/resources/previews/001/838/299/non_2x/abstract-silver-metallic-join-lines-on-white-background-geometric-triangle-gradient-shape-pattern-luxury-style-vector.jpg'
-        className='absolute inset-0 w-full h-full opacity-10 object-cover'
-        alt='background'
-      />
-
-      <header className='w-full sticky top-0 left-0 px-6 py-4 flex items-center justify-between z-20 bg-white/90 backdrop-blur shadow'>
-        <Link to='/'>
-          <img src='/mannerLogo.png' className='w-[180px]' alt='Logo' />
+    <section className='bg-[#f4f6fb] dark:bg-slate-950 min-h-screen w-full relative overflow-y-auto transition-colors'>
+      <header className='w-full sticky top-0 left-0 px-6 py-4 flex items-center justify-between z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur shadow'>
+        <Link to='/login'>
+          {context.siteSettings?.logoUrl ? (
+              <img src={context.siteSettings.logoUrl} className='h-[52px] w-auto max-w-[220px] object-contain' alt={context.siteSettings.storeName} />
+          ) : context.siteSettings?.storeName && context.siteSettings.storeName !== 'MannerStyle' ? (
+              <div className='h-[52px] flex items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded'>
+                  <div className='w-8 h-8 bg-[#0088de] rounded flex items-center justify-center text-white font-bold text-lg'>{context.siteSettings.storeName.charAt(0).toUpperCase()}</div>
+                  <span className='font-bold text-[20px] text-gray-800 dark:text-white'>{context.siteSettings.storeName}</span>
+              </div>
+          ) : (
+              <img src='/logo.svg' className='h-[52px] w-auto max-w-[220px] object-contain' alt='Logo' />
+          )}
         </Link>
         <div className='flex items-center gap-3'>
-          <NavLink to='/login'>
-            <Button className='rounded-full !text-[rgba(0,0,0,0.8)] !px-5 flex gap-1'>
-              Login <RiLoginCircleLine className='text-[18px]' />
-            </Button>
-          </NavLink>
-          <NavLink to='/signup'>
-          <Button className='rounded-full !text-[rgba(0,0,0,0.8)] !px-5 flex gap-1'>
-            Sign Up <FaRegUser className='text-[15px]' />
+          <Button
+            onClick={() => context.toggleTheme?.()}
+            aria-label={context.isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className='rounded-full !min-w-[40px] !text-[rgba(0,0,0,0.8)] dark:!text-slate-200'
+          >
+            {context.isDark ? <FaSun /> : <FaMoon />}
           </Button>
-          </NavLink>
+          <span className='rounded-full !px-5 flex gap-1 items-center font-medium text-[rgba(0,0,0,0.8)] dark:text-slate-200'>
+            Admin Login <RiLoginCircleLine className='text-[18px]' />
+          </span>
         </div>
       </header>
 
-
-      <div className="loginBox card w-[90%] md:w-[45%] mx-auto mt-32 md:mt-36 mb-12 p-8 rounded-lg shadow relative z-10 bg-white">
-        <div className='text-center mb-4'>
-          <img
-            src='https://img.freepik.com/free-photo/shopping-cart-ecommerce-shop-online-store-cartoon-website-icon-sign-symbol-illustration-3d-rendering_56104-1273.jpg'
-            className='mx-auto w-[150px] h-[100px]'
-            alt='shopping-cart'
-          />
-        </div>
-
-        <h1 className='text-center text-[35px] font-bold'>
-          Welcome Back! <br />
-          <span className='font-extrabold text-[#0088de]'>
-            Sign in with your credentials.
-          </span>
+      <div className="loginBox card w-[90%] md:w-[45%] mx-auto mt-24 md:mt-32 mb-12 p-8 rounded-lg shadow relative z-10 bg-white dark:bg-slate-900 dark:text-slate-100">
+        <h1 className='text-center text-[32px] font-bold leading-tight'>
+          Admin Panel <br />
+          <span className='font-extrabold text-[#0088de]'>Sign in to continue</span>
         </h1>
+        <p className='text-center text-sm opacity-70 mt-2'>Only accounts created by the store owner can sign in here.</p>
 
-        <div className='flex flex-wrap items-center justify-center mt-6 gap-4'>
-          <Button
-            size="small"
-            onClick={() => setLoadingGoogle(true)}
-            startIcon={<FcGoogle className='!text-[14px] '/>}
-            loading={loadingGoogle}
-            variant="outlined"
-            className='!text-[16px] !capitalize !px-5 !text-[rgba(0,0,0,0.8)]'
-          >
-            Sign In with Google
-          </Button>
-
-          <Button
-            size="small"
-            onClick={() => setLoadingFacebook(true)}
-            startIcon={<BsFacebook className='text-[#0866fe]' />}
-            loading={loadingFacebook}
-            variant="outlined"
-            className='!text-[16px] !capitalize !px-5 !text-[rgba(0,0,0,0.8)]'
-          >
-            Sign In with Facebook
-          </Button>
-        </div>
-
-        <div className='w-full flex items-center justify-center gap-3 mt-6'>
-          <span className='flex-grow h-[1px] bg-[rgba(0,0,0,0.2)]'></span>
-          <span className='text-[14px] font-medium whitespace-nowrap'>Or, Sign in with your email</span>
-          <span className='flex-grow h-[1px] bg-[rgba(0,0,0,0.2)]'></span>
-        </div>
-
-
-        <form className='w-full mt-6 space-y-4 relative' onSubmit={handleSubmit}>
-
+        <form className='w-full mt-8 space-y-4 relative' onSubmit={handleSubmit}>
           <div>
-            <label className='block text-[14px] font-medium mb-1'>Email</label>
-            <input
-              type='email'
-              name='email'
-              value={formFields.email}
-              disabled={isLoading}
-              onChange={onChangeInput}
-              className='w-full border border-[rgba(0,0,0,0.1)] rounded-md focus:border-[rgba(0,0,0,0.5)] focus:outline-none px-3 py-2'
-            />
+            <label htmlFor='admin-email' className='block text-[14px] font-medium mb-1'>Email</label>
+            <input id='admin-email' type='email' name='email' autoComplete='username' value={formFields.email} disabled={isLoading} onChange={onChangeInput} className={inputCls} />
           </div>
 
           <div className='relative'>
-            <label className='block text-[14px] font-medium mb-1'>Password</label>
-            <input
-              type={isPasswordShow ? 'text' : 'password'}
-              name='password'
-              value={formFields.password}
-              disabled={isLoading}
-              onChange={onChangeInput}
-              className='w-full border border-[rgba(0,0,0,0.1)] rounded-md focus:border-[rgba(0,0,0,0.5)] focus:outline-none px-3 py-2'
-            />
+            <label htmlFor='admin-password' className='block text-[14px] font-medium mb-1'>Password</label>
+            <input id='admin-password' type={isPasswordShow ? 'text' : 'password'} name='password' autoComplete='current-password' value={formFields.password} disabled={isLoading} onChange={onChangeInput} className={inputCls} />
             <Button
+              type='button'
               onClick={() => setIsPasswordShow(!isPasswordShow)}
+              aria-label={isPasswordShow ? 'Hide password' : 'Show password'}
               className='!absolute top-[35px] right-[10px] z-10 !rounded-full !min-w-[35px] !p-0'
             >
-              {isPasswordShow ? (
-                <FaRegEyeSlash className='text-[rgba(0,0,0,0.8)] w-[20px] h-[18px] ' />
-              ) : (
-                <FaRegEye className='text-[rgba(0,0,0,0.8)] w-[20px] h-[18px]' />
-              )}
+              {isPasswordShow ? <FaRegEyeSlash className='text-[rgba(0,0,0,0.8)] dark:text-slate-200 w-[20px] h-[18px]' /> : <FaRegEye className='text-[rgba(0,0,0,0.8)] dark:text-slate-200 w-[20px] h-[18px]' />}
             </Button>
           </div>
 
-          <div className='flex items-center justify-between'>
-            <FormControlLabel control={<Checkbox />} label="Remember Me" />
-            <Link to='/verify-account' className='text-primary font-bold text-[15px] hover:underline hover:text-gray-700' onClick={forgetPassword}>
+          <div className='flex items-center justify-end'>
+            <Link to='/verify-account' className='text-primary font-bold text-[15px] hover:underline' onClick={forgetPassword}>
               Forget Password ?
             </Link>
           </div>
 
-          <Button
-                                type='submit'
-                                disabled={!validValue || isLoading}
-                                className='btn-blue w-full btn-lg'
-                            >
-                                {isLoading ? (
-                                    <>
-                                        <CircularProgress size={20} color="inherit" />
-                                        Sign In
-                                    </>
-                                ) : (
-                                    "Sign In"
-                                )}
-                            </Button>
+          <Button type='submit' disabled={!validValue || isLoading} className='btn-blue w-full btn-lg'>
+            {isLoading ? (<><CircularProgress size={20} color="inherit" /> Signing In</>) : 'Sign In'}
+          </Button>
         </form>
       </div>
     </section>

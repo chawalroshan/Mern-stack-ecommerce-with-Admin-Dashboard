@@ -32,8 +32,8 @@ const HomeSliderV2 = () => {
           <div className="item w-full rounded-md overflow-hidden relative">
             <img
               className="w-full h-auto object-cover"
-              src="https://serviceapi.spicezgold.com/download/1742439896581_1737036773579_sample-1.jpg"
-              alt="Nature 1"
+              src="/images/banner-arrivals.svg"
+              alt="Big saving days sale banner"
             />
             <div className='info absolute top-0 -right-[100%] opacity-0 w-[50%] h-[100%] z-50 p-8 flex items-center flex-col justify-center transition-all duration-700'>
               <h4 className='text-[18px] font-[500] w-full text-left mb-3 relative -right-[100%] opacity-0'>Big Saving Days Sale</h4>
@@ -49,8 +49,8 @@ const HomeSliderV2 = () => {
           <div className="item w-full rounded-md overflow-hidden relative">
             <img
               className="w-full h-auto object-cover rounded-md"
-              src="https://serviceapi.spicezgold.com/download/1742441193376_1737037654953_New_Project_45.jpg"
-              alt="Nature 2"
+              src="/images/banner-sale.svg"
+              alt="Flash sale banner"
             />
             <div className='info absolute top-0 -right-[100%] opacity-0 w-[50%] h-[100%] z-50 p-8 flex items-center flex-col justify-center transition-all duration-700'>
               <h4 className='text-[18px] font-[500] w-full text-left mb-3 relative -right-[100%] opacity-0'>Big Saving Days Sale</h4>

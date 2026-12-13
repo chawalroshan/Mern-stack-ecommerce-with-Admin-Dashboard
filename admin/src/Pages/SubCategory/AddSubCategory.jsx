@@ -9,7 +9,7 @@ import { MdCloudUpload } from "react-icons/md";
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import { postData, deleteImages, fetchDataFromApi } from '../../utils/api';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 
 const AddSubCategory = () => {
   const context = useContext(MyContext);

@@ -3,7 +3,6 @@
 @tailwind utilities;
 
 
-
 .MuiBadge-badge{
     background: #ff5252 !important;
 }
@@ -12,3 +11,25 @@
 .ReactCollapse--collapse {
   transition: height 500ms;
 }
+
+/*
+ * ponytail: global dark overrides for legacy pages hardcoded with
+ * bg-white / text-gray-700 / text-[rgba(0,0,0,0.8)] — one place instead of
+ * editing every page. Add proper dark: classes per page only if one looks off.
+ */
+.dark body {
+  background-color: #020617;
+  color: #e2e8f0;
+}
+.dark .bg-white { background-color: #0f172a !important; }
+.dark .bg-gray-100 { background-color: #1e293b !important; }
+.dark .bg-gray-50 { background-color: #1e293b !important; }
+.dark .bg-\[\#f1f1f1\] { background-color: #0f172a !important; }
+.dark .bg-\[\#f1faff\] { background-color: #0f172a !important; }
+.dark .bg-\[\#f9f9f9\] { background-color: #1e293b !important; }
+.dark table { color: #cbd5e1 !important; }
+.dark .sidebar { background-color: #020617 !important; border-color: #1e293b !important; }
+.dark .sidebar button { color: #e2e8f0 !important; }
+.dark .sidebar button:hover { background-color: #1e293b !important; }
+.dark header button { color: #e2e8f0 !important; }
+.dark input, .dark select, .dark textarea { color-scheme: dark; }

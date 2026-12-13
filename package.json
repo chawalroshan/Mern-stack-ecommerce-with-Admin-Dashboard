@@ -4,6 +4,7 @@
   "lockfileVersion": 3,
   "requires": true,
   "private": true,
+  "type": "module",
   "workspaces": [
     "admin",
     "client",
@@ -11,12 +12,20 @@
   ],
   "packages": {},
   "devDependencies": {
-    "concurrently": "^9.0.0"
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "concurrently": "^9.0.0",
+    "jsdom": "^29.1.1",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "admin": "npm run dev --prefix admin",
     "client": "npm run dev --prefix client",
     "dev": "concurrently -n SERVER,CLIENT,ADMIN -c yellow,cyan,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\" \"npm run dev --prefix admin\"",
-    "server": "npm run dev --prefix server"
+    "server": "npm run dev --prefix server",
+    "test": "vitest run",
+    "build": "npm run build --workspace client && npm run build --workspace admin",
+    "lint": "npm run lint --workspace client && npm run lint --workspace admin"
   }
 }

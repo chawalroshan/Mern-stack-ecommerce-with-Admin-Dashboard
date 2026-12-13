@@ -9,7 +9,7 @@ import UploadBox from '../../components/UploadBox/UploadBox';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import 'react-lazy-load-image-component/src/effects/blur.css';
 import { IoMdClose } from "react-icons/io";
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, editData } from '../../utils/api';
 
 const EditProduct = () => {

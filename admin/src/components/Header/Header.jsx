@@ -9,9 +9,9 @@ import { FaRegBell } from "react-icons/fa";
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Divider from '@mui/material/Divider';
-import { FaRegUser } from "react-icons/fa6";
+import { FaRegUser, FaMoon, FaSun } from "react-icons/fa6";
 import { IoIosLogOut } from "react-icons/io";
-import {MyContext} from '../../App'
+import {MyContext} from '../../context/MyContext'
 import { fetchDataFromApi } from '../../utils/api';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -54,9 +54,10 @@ const logout = () => {
           console.log(res);
           if (res?.error === false) {
               context.setIsLogin(false);
+              context.setUserData(null);
               localStorage.removeItem('accessToken');
               localStorage.removeItem('refreshToken');
-              navigate('/');
+              navigate('/login');
           } else {
               context.openAlertBox({ type: 'error', msg: res.message || 'Logout failed' });
           }
@@ -68,7 +69,7 @@ const logout = () => {
 };
 
   return (
-    <header className={`w-full h-[auto] py-2 ${context.isSidebarOpen=== true ? 'pl-64' : 'pl-5'} shadow-md pr-7 bg-white flex items-center justify-between transition-all `}>
+    <header className={`w-full h-[auto] py-2 ${context.isSidebarOpen=== true ? 'pl-64' : 'pl-5'} shadow-md pr-7 bg-white dark:bg-slate-900 dark:border-b dark:border-slate-800 flex items-center justify-between transition-all `}>
         <div className='part1 z-10 left-10 relative'>
         <Button className='!w-[40px] !h-[40px] !rounded-full !min-w-[40px] !text-[rgba(0,0,0,0.8)] !text-[18px]' onClick={() => context.setIsSidebarOpen(!context.isSidebarOpen)}>
           {
@@ -78,6 +79,14 @@ const logout = () => {
         </div>
 
         <div className="part2 w-[40px] flex items-center justify-end gap-5">
+          <IconButton
+            aria-label={context.isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={context.isDark ? 'Light mode' : 'Dark mode'}
+            onClick={() => context.toggleTheme?.()}
+            className='!text-[rgba(0,0,0,0.8)] dark:!text-slate-200'
+          >
+            {context.isDark ? <FaSun /> : <FaMoon />}
+          </IconButton>
           <IconButton aria-label="cart">
       <StyledBadge badgeContent={4} color="secondary">
         <FaRegBell />
@@ -89,7 +98,7 @@ const logout = () => {
 
       <div className="relative">
         <div className=' w-[35px] h-[35px] rounded-full' onClick={handleClick}>
-        <img src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIJzJUCo-RpJB0V8hJcNhjHSbddEkvk5hZJw&s' alt='user avtar' className='w-full h-full object-cover overflow-hidden cursor-pointer rounded-full'/>
+        <img src={context.userData?.avatar || '/placeholder.svg'} alt='user avatar' className='w-full h-full object-cover overflow-hidden cursor-pointer rounded-full'/>
 
     </div>
     <Menu
@@ -132,7 +141,7 @@ const logout = () => {
         <MenuItem onClick={handleClose} className='bg-white'>
           <div className='flex items-center gap-3'>
              <div className='!rounded-full w-[35px] h-[35px] ' >
-        <img src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIJzJUCo-RpJB0V8hJcNhjHSbddEkvk5hZJw&s' alt='user avtar' className='w-full h-full object-cover overflow-hidden cursor-pointer rounded-full'/>
+        <img src={context.userData?.avatar || '/placeholder.svg'} alt='user avatar' className='w-full h-full object-cover overflow-hidden cursor-pointer rounded-full'/>
 
     </div>
           </div>

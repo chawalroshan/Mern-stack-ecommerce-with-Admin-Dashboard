@@ -13,7 +13,7 @@ import Pagination from '@mui/material/Pagination';
 import { FiEdit } from "react-icons/fi";
 import { FaRegEye, FaRegTrashCan } from "react-icons/fa6";
 import SearchBox from '../../components/SearchBox/SearchBox';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, deleteData } from '../../utils/api';
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
@@ -262,7 +262,7 @@ const HomeSliderBanners = () => {
                           alt={slider.title || 'Slider image'}
                           className="w-[200px] h-[80px] object-cover rounded-md"
                           onError={(e) => {
-                            e.target.src = 'https://via.placeholder.com/200x80?text=No+Image';
+                            e.target.src = '/placeholder.svg';
                           }}
                         />
                       </div>

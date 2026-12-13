@@ -8,7 +8,7 @@ if (!process.env.MONGODB_URI) {
 
 async function connectDB() {
     try {
-        console.log('🔗 Connecting to MongoDB:', process.env.MONGODB_URI);
+        console.log('🔗 Connecting to MongoDB');
         await mongoose.connect(process.env.MONGODB_URI, {
             useNewUrlParser: true,
             useUnifiedTopology: true,

@@ -4,7 +4,7 @@ import { Button } from '@mui/material';
 import { IoMdEye } from "react-icons/io";
 import { IoEyeOff } from "react-icons/io5";
 import { Link } from "react-router-dom";
-import { FcGoogle } from "react-icons/fc";
+import GoogleLoginButton from '../../components/GoogleLoginButton';
 import { postData } from '../../utils/api';
 import { MyContext } from '../../App';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -187,9 +187,7 @@ const Register = () => {
                         </div>
 
                         <p className='text-center font-[500]'>Or continue with social account</p>
-                        <Button className='flex gap-3 w-full !bg-[#e0e0e0] btn-lg  !text-black !font-[600]'>
-                            <FcGoogle className='text-[20px]' />Login with Google
-                        </Button>
+                        <GoogleLoginButton text="signup_with" label="Sign up with Google" />
                     </form>
                 </div>
             </div>

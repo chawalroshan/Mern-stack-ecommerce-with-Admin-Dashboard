@@ -8,7 +8,7 @@ import { NavLink } from "react-router-dom";
 import { Button } from '@mui/material';
 import CircularProgress from '@mui/material/CircularProgress';
 import { MyContext } from '../../App';
-import { uploadImage } from '../../utils/api';
+import { editData } from '../../utils/api';
 
 
 const AccountSidebar = () => {
@@ -62,12 +62,21 @@ const AccountSidebar = () => {
                 }
             }
 
-            uploadImage('/api/user/user-avatar', formData, true).then((response) => {
+            // Server route is PUT (uploadImage helper does POST -> 404).
+            // Response body is { _id, avatar } at top level, not response.data.avatar.
+            editData('/api/user/user-avatar', formData, true).then((response) => {
                 setUploading(false);
-                let avatar = [];
-                avatar.push(response.data.avatar);
-                setPreviews
-                console.log(response);
+                const avatar = response?.avatar;
+                if (avatar) {
+                    setPreviews([avatar]);
+                    context.setUserData({ ...context.userData, avatar });
+                    context.openAlertBox && context.openAlertBox({ type: 'success', msg: 'Avatar updated' });
+                } else {
+                    context.openAlertBox && context.openAlertBox({ type: 'error', msg: response?.message || 'Avatar upload failed' });
+                }
+            }).catch(() => {
+                setUploading(false);
+                context.openAlertBox && context.openAlertBox({ type: 'error', msg: 'Avatar upload failed' });
             });
 
 

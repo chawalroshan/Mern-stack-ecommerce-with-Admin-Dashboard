@@ -20,7 +20,7 @@ import { FiEdit } from "react-icons/fi";
 import { FaRegEye } from "react-icons/fa6";
 import { FaRegTrashCan } from "react-icons/fa6";
 import SearchBox from '../../components/SearchBox/SearchBox';
-import { MyContext } from '../../App';
+import { MyContext } from '../../context/MyContext';
 import { fetchDataFromApi, deleteData, postData } from '../../utils/api';
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
@@ -304,7 +304,7 @@ const Products = () => {
                         <div>
                           <Link to={`/product/${product._id}`}>
                             <img
-                              src={product.images?.[0] || 'https://via.placeholder.com/80'}
+                              src={product.images?.[0] || '/placeholder.svg'}
                               alt={product.name}
                               style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 8, transition: 'transform 0.2s' }}
                             />

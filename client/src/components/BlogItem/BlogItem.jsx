@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import { IoIosArrowForward } from "react-icons/io";
 
 
-const BlogItem = () => {
+const BlogItem = (props) => {
   return (
     <div className='blogItem group'>
       <div className='imageWrapper w-full overflow-hidden rounded-md cursor-pointer relative'>
-        <img src='https://serviceapi.spicezgold.com/download/1741758993155_6-4.jpg'  className='w-full transition-all group-hover:scale-105' alt='Blog'/>
+        <img src={props.image || '/images/blog-1.svg'}  className='w-full transition-all group-hover:scale-105' alt={props.title || 'Blog'}/>
 
         <span className='flex items-center justify-center !text-white absolute bottom-[15px] right-[15px] z-50 bg-primary rounded-md p-1 text-[12px] font-[500]'>
             <IoMdTime className='text-[16px] gap-2' /> 5April, 2023
