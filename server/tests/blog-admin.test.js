@@ -19,8 +19,8 @@ describe('blog admin API', () => {
     vi.clearAllMocks();
   });
 
-  // Regression: "/:slug" used to be registered first, so GET /api/blog/admin/all
-  // matched the slug route and every admin request returned "Blog not found".
+  // Keep admin routes ahead of the public slug catch-all so new admin paths
+  // (like /admin/:id) can never be shadowed by "/:slug".
   it('registers admin routes before the public slug route', () => {
     const paths = blogRouter.stack
       .map((layer) => layer.route?.path)
