@@ -166,13 +166,54 @@ Add a `vercel.json` in each folder (already present or create them):
 
 ---
 
-## Step 5: Verify
+## Step 5: Seed Blog Posts + Admin Accounts
+
+After the backend is live, seed the database:
+
+```bash
+# Run locally against your production Atlas DB
+ADMIN_NAME="Roshan Chawal" ADMIN_EMAIL=chawalroshan@gmail.com ADMIN_PASSWORD=roshan123 npm run seed:admin --prefix server
+
+# Or use Render dashboard → your service → Shell, then run:
+npm run seed:admin
+```
+
+This creates:
+- **Main admin**: `chawalroshan@gmail.com` / `roshan123`
+- **Test admin** (temporary, 5-hour expiry): `testadmin@gmail.com` / `testAdmin123`
+- **5 blog posts** seeded automatically
+
+---
+
+## Step 6: Redeploy Frontends on Vercel
+
+Both projects need redeploy to pick up the blog pages:
+
+- **Storefront:** `https://mern-ecommerce-client.vercel.app` → **Redeploy**
+- **Admin:** `https://mern-ecommerce-admin.vercel.app` → **Redeploy**
+
+Make sure `VITE_API_URL` is set to your Render backend URL in both projects' Environment Variables.
+
+---
+
+## Live URLs
+
+| Service | URL |
+|---------|-----|
+| Storefront | `https://mern-ecommerce-client.vercel.app` |
+| Admin Panel | `https://mern-ecommerce-admin.vercel.app` |
+| API | `https://mern-ecommerce-api-fjbs.onrender.com` |
+
+---
+
+## Step 7: Verify
 
 | Link | What to check |
 |------|---------------|
-| `https://mern-ecommerce-client.vercel.app` | Storefront loads, search works, product pages load images |
-| `https://mern-ecommerce-admin.vercel.app` | Login with `chawalroshan@gmail.com` / `roshan123`, dark mode toggle, CMS settings page |
-| `https://mern-ecommerce-api.onrender.com` | Returns `{"message":"server is running 10000"}` |
+| `https://mern-ecommerce-client.vercel.app` | Storefront loads, blog section shows live posts, search works |
+| `https://mern-ecommerce-admin.vercel.app` | Login with `chawalroshan@gmail.com` / `roshan123`, go to Blog Posts, create/edit blog |
+| `https://mern-ecommerce-api-fjbs.onrender.com` | Returns `{"message":"server is running 10000"}` |
+| `https://mern-ecommerce-api-fjbs.onrender.com/api/blog` | Returns list of 5 seeded blog posts |
 
 ---
 
