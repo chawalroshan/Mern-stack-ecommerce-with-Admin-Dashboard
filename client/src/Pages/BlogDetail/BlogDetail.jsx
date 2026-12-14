@@ -53,9 +53,9 @@ const BlogDetail = () => {
       <div className='container mx-auto px-4'>
         {/* Breadcrumb */}
         <nav className='mb-6'>
-          <Link to='/' className='text-sm text-gray-500 dark:text-slate-400 hover:underline'>Home</h1>
+          <Link to='/' className='text-sm text-gray-500 dark:text-slate-400 hover:underline'>Home</Link>
           <span className='text-sm text-gray-400 dark:text-slate-500 mx-2'>/</span>
-          <Link to='/blog' className='text-sm text-gray-500 dark:text-slate-400 hover:underline'>Blog</h1>
+          <Link to='/blog' className='text-sm text-gray-500 dark:text-slate-400 hover:underline'>Blog</Link>
           <span className='text-sm text-gray-400 dark:text-slate-500 mx-2'>/</span>
           <span className='text-sm text-gray-900 dark:text-slate-300 font-medium'>{blog.title}</span>
         </nav>
