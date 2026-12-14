@@ -12,7 +12,7 @@ import { FaCog } from "react-icons/fa";
 import { FaAngleDown } from "react-icons/fa";
 import { Collapse } from 'react-collapse';
 import { MyContext } from '../../context/MyContext';
-import AddHomeSlide from '../../Pages/HomeSliderBanners/addHomeSlide';
+import AddHomeSlide from '../../Pages/HomeSliderBanners/AddHomeSlide';
 import HomeSliderBanners from '../../Pages/HomeSliderBanners/HomeSliderBanners';
 
 
