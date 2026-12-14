@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
+    "build": "echo \"Backend build complete (no compilation needed)\"",
     "seed:admin": "node scripts/seedAdmin.js"
   },
   "keywords": [],
