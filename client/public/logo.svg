@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 68" role="img" aria-label="MannerStyle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 68" role="img" aria-label="NepMart">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0088de;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1da1f2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
   <rect x="1" y="1" width="342" height="66" rx="14" fill="#ffffff"/>
-  <rect x="4" y="4" width="60" height="60" rx="14" fill="#0088de"/>
+  <rect x="4" y="4" width="60" height="60" rx="14" fill="url(#grad1)"/>
   <path d="M16 54V24l6 9 12-16 12 16 6-9v30h-9V38l-9 12-9-12v16z" fill="#ffffff"/>
-  <text x="78" y="44" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5" fill="#0f172a">Manner<tspan fill="#0088de">Style</tspan></text>
+  <text x="78" y="44" font-family="'Montserrat', Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5" fill="#0f172a">Nep<tspan fill="url(#grad1)">Mart</tspan></text>
 </svg>
