@@ -121,6 +121,33 @@ export async function getAllBlogsAdmin(request, response) {
     }
 }
 
+// GET single blog by id for admin (works for drafts too)
+export async function getBlogByIdAdmin(request, response) {
+    try {
+        const blog = await BlogModel.findById(request.params.id);
+
+        if (!blog) {
+            return response.status(404).json({
+                success: false,
+                error: true,
+                message: 'Blog not found'
+            });
+        }
+
+        return response.json({
+            success: true,
+            error: false,
+            data: blog
+        });
+    } catch (error) {
+        return response.status(500).json({
+            success: false,
+            error: true,
+            message: error.message || 'Could not fetch blog'
+        });
+    }
+}
+
 // CREATE blog (admin only)
 export async function createBlog(request, response) {
     try {

@@ -166,7 +166,7 @@ Add a `vercel.json` in each folder (already present or create them):
 
 ---
 
-## Step 5: Seed Blog Posts + Admin Accounts
+## Step 5: Seed Blog Posts, Home Sliders + Admin Accounts
 
 After the backend is live, seed the database:
 
@@ -182,6 +182,7 @@ This creates:
 - **Main admin**: `chawalroshan@gmail.com` / `roshan123`
 - **Test admin** (temporary, 5-hour expiry): `testadmin@gmail.com` / `testAdmin123`
 - **5 blog posts** seeded automatically
+- **3 home sliders** seeded automatically (Big Saving Days Sale, New Arrivals, Free Delivery) so the home banner works and shows up in Admin → Home Slides
 
 ---
 
@@ -214,6 +215,7 @@ Make sure `VITE_API_URL` is set to your Render backend URL in both projects' Env
 | `https://mern-ecommerce-admin.vercel.app` | Login with `chawalroshan@gmail.com` / `roshan123`, go to Blog Posts, create/edit blog |
 | `https://mern-ecommerce-api-fjbs.onrender.com` | Returns `{"message":"server is running 10000"}` |
 | `https://mern-ecommerce-api-fjbs.onrender.com/api/blog` | Returns list of 5 seeded blog posts |
+| `https://mern-ecommerce-api-fjbs.onrender.com/api/sliders/active` | Returns the 3 seeded home sliders |
 
 ---
 

@@ -38,7 +38,6 @@ import AIAssistant from './components/AIAssistant/AIAssistant'
 import SiteSettings from './Pages/Settings/Settings'
 import BlogList from './Pages/Blog/BlogList'
 import AddEditBlog from './Pages/Blog/AddEditBlog'
-import { useNavigate } from 'react-router-dom'
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />
@@ -102,15 +101,14 @@ const router = createBrowserRouter([
       { path: '/profile', element: <Profile /> },
       { path: '/settings', element: <SiteSettings /> },
       { path: '/blog', element: <BlogList /> },
-      { path: '/blog/add', element: <AddEditBlog onClose={() => navigate('/blog')} /> },
-      { path: '/blog/edit/:id', element: <AddEditBlog onClose={() => navigate('/blog')} /> },
+      { path: '/blog/add', element: <AddEditBlog /> },
+      { path: '/blog/edit/:id', element: <AddEditBlog /> },
     ],
   },
   { path: '*', element: <Navigate to='/' replace /> },
 ])
 
 function App() {
-  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [isLogin, setIsLogin] = useState(false)
   const [authLoading, setAuthLoading] = useState(true)
@@ -213,6 +211,7 @@ function App() {
           {isOpenFullScreenPanel?.model === 'Add New Address' && <AddAddress />}
           {isOpenFullScreenPanel.model === 'Home Slider Banners' && <HomeSliderBanners />}
           {isOpenFullScreenPanel.model === 'Add Home Slide' && <AddHomeSlide />}
+          {isOpenFullScreenPanel.model === 'Edit Home Slide' && <AddHomeSlide />}
         </Dialog>
         <Toaster />
       </MyContext.Provider>

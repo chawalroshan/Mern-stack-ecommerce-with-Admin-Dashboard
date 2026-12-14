@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import HomeSlider from '../../components/HomeSlider/HomeSlider';
 import HomeCatSlider from '../../components/HomeCatSlider/HomeCatSlider';
 import { LiaShippingFastSolid } from "react-icons/lia";
@@ -15,6 +16,7 @@ import BlogItem from '../../components/BlogItem/BlogItem';
 import PersonalizedRecommendations from '../../components/recommendeation/PersonalizedRecommendations';
 import { MyContext } from '../../App';
 import { fetchDataFromApi } from '../../utils/api';
+import { FiBox, FiStar, FiHeadphones, FiShield } from 'react-icons/fi';
 
 const Home = () => {
   const [value, setValue] = useState(0);
@@ -187,19 +189,14 @@ const Home = () => {
           {/* Blog Section */}
           <section className='py-12 pt-10 bg-white border-t border-[rgba(0,0,0,0.05)] dark:border-slate-800 dark:bg-slate-900'>
             <div className='container mx-auto px-4'>
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+              <div className="flex justify-between items-center mb-6">
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                      <span className="text-[16px]">📝</span>
-                    </div>
-                    <h3 className='text-[24px] font-bold text-gray-900 dark:text-white'>From Our Blog</h3>
-                  </div>
-                  <p className="text-gray-600 dark:text-slate-400 text-sm mt-1">Latest news, tips, and stories</p>
+                  <h3 className='text-[24px] font-[600] mb-1'>From Our Blog</h3>
+                  <p className='text-gray-600 text-[14px]'>Latest news, tips, and stories</p>
                 </div>
-                <button className="text-primary hover:underline font-medium flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-primary/5 transition-colors">
+                <Link to='/blog' className="text-primary hover:underline text-[14px] font-[500]">
                   View All Posts →
-                </button>
+                </Link>
               </div>
               {blogsLoading ? (
                 <div className='py-10 text-center text-sm text-gray-500'>Loading blogs…</div>
@@ -240,30 +237,30 @@ const Home = () => {
       <section className="py-12 bg-primary text-white">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="text-center relative group">
+            <div className="text-center group">
               <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-white group-hover:text-primary transition-colors">
-                <span className="text-[18px]">📦</span>
+                <FiBox className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">{totalProducts}+</h4>
               <p className="text-primary/90 text-sm mt-2 font-medium">Total Products</p>
             </div>
-            <div className="text-center relative group">
+            <div className="text-center group">
               <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-white group-hover:text-primary transition-colors">
-                <span className="text-[18px]">⭐</span>
+                <FiStar className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">{featuredProducts}</h4>
               <p className="text-primary/90 text-sm mt-2 font-medium">Featured Items</p>
             </div>
-            <div className="text-center relative group">
+            <div className="text-center group">
               <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-white group-hover:text-primary transition-colors">
-                <span className="text-[18px]">🕒</span>
+                <FiHeadphones className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">24/7</h4>
               <p className="text-primary/90 text-sm mt-2 font-medium">Customer Support</p>
             </div>
-            <div className="text-center relative group">
+            <div className="text-center group">
               <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-white group-hover:text-primary transition-colors">
-                <span className="text-[18px]">✅</span>
+                <FiShield className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">100%</h4>
               <p className="text-primary/90 text-sm mt-2 font-medium">Quality Guaranteed</p>

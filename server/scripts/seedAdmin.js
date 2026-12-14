@@ -1,4 +1,4 @@
-// Create / update admin accounts and seed blog posts (idempotent, safe to re-run).
+// Create / update admin accounts and seed blog posts + home sliders (idempotent, safe to re-run).
 // Usage (from server/):  npm run seed:admin
 // Override without editing code:
 //   ADMIN_NAME="Roshan Chawal" ADMIN_EMAIL=chawalroshan@gmail.com ADMIN_PASSWORD=roshan123 npm run seed:admin
@@ -11,6 +11,7 @@ import mongoose from "mongoose";
 import bcryptjs from "bcryptjs";
 import UserModel from "../models/user.model.js";
 import BlogModel from "../models/blog.model.js";
+import HomeSliderModel from "../models/homeSlider.model.js";
 
 dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
 
@@ -121,6 +122,24 @@ for (const blogData of sampleBlogs) {
         console.log(`Blog seeded: ${blogData.title}`);
     } else {
         console.log(`Blog already exists: ${blogData.title}`);
+    }
+}
+
+// --- Seed home sliders (the banners that used to be hardcoded on the home page) ---
+// These are client-relative paths so the storefront serves them from its own /public.
+const sampleSliders = [
+    { title: "Big Saving Days Sale", image: "/images/banner-sale.svg", link: "/productListing", status: true },
+    { title: "New Arrivals", image: "/images/banner-arrivals.svg", link: "/productListing", status: true },
+    { title: "Free Delivery", image: "/images/banner-shipping.svg", link: "/productListing", status: true }
+];
+
+for (const sliderData of sampleSliders) {
+    const existing = await HomeSliderModel.findOne({ image: sliderData.image });
+    if (!existing) {
+        await HomeSliderModel.create(sliderData);
+        console.log(`Slider seeded: ${sliderData.title} (${sliderData.image})`);
+    } else {
+        console.log(`Slider already exists: ${sliderData.title} (${sliderData.image})`);
     }
 }
 

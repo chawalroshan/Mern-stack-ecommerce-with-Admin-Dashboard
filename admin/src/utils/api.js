@@ -4,10 +4,13 @@ const apiUrl = import.meta.env.VITE_API_URL;
 
 export async function postData(url, formData) {
   try {
+    // Let the browser/axios set the multipart boundary for FormData uploads.
+    // Forcing application/json here made multer see no file ("Image is required").
+    const isFormData = typeof FormData !== 'undefined' && formData instanceof FormData;
     const response = await axios.post(apiUrl + url, formData, {
       headers: {
         'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
-        'Content-Type': 'application/json'
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' })
       }
     });
 

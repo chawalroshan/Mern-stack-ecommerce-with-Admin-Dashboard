@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import UploadBox from '../../components/UploadBox/UploadBox';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import 'react-lazy-load-image-component/src/effects/blur.css';
@@ -9,10 +9,12 @@ import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import { MyContext } from '../../context/MyContext';
-import { postData } from '../../utils/api';
+import { postData, editData } from '../../utils/api';
 
 const AddHomeSlide = () => {
   const context = useContext(MyContext);
+  const editingSlide = context?.isOpenFullScreenPanel?.data || null;
+  const isEdit = Boolean(editingSlide?._id);
   const [formFields, setFormFields] = useState({
     title: '',
     link: '',
@@ -20,6 +22,17 @@ const AddHomeSlide = () => {
   });
   const [imageFile, setImageFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (editingSlide) {
+      setFormFields({
+        title: editingSlide.title || '',
+        link: editingSlide.link || '',
+        status: editingSlide.status ? 'true' : 'false',
+      });
+      setImageFile(editingSlide.image || null);
+    }
+  }, [editingSlide?._id]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -30,7 +43,6 @@ const AddHomeSlide = () => {
   };
 
   const handleImageUpload = (images) => {
-    console.log('Uploaded images:', images); // Debug log
     if (images && images.length > 0) {
       setImageFile(images[0]); // Store the actual file
     }
@@ -42,39 +54,31 @@ const AddHomeSlide = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Submit clicked'); // Debug log
-    
-    if (!imageFile) {
+
+    if (!isEdit && !imageFile) {
       context?.openAlertBox?.({ type: 'error', msg: 'Please upload an image' });
       return;
     }
 
     try {
       setSubmitting(true);
-      console.log('Starting submission...'); // Debug log
-      
-      // Create FormData for file upload
+
+      // Create FormData for file upload (image is optional when editing)
       const formData = new FormData();
-      formData.append('image', imageFile);
+      if (imageFile instanceof File) formData.append('image', imageFile);
       formData.append('title', formFields.title);
       formData.append('link', formFields.link);
       formData.append('status', formFields.status);
 
-      console.log('FormData created:', { // Debug log
-        title: formFields.title,
-        link: formFields.link,
-        status: formFields.status,
-        image: imageFile.name
-      });
-
-      // Use fetch directly for FormData to ensure proper content-type
-      const res = await postData('/api/sliders', formData);
-      console.log('API Response:', res); // Debug log
+      const res = isEdit
+        ? await editData(`/api/sliders/${editingSlide._id}`, formData, true)
+        : await postData('/api/sliders', formData);
 
       if (res && res.success) {
-        context?.openAlertBox?.({ type: 'success', msg: 'Home slide created successfully!' });
-        context?.setIsOpenFullScreenPanel?.({ open: false });
-        
+        context?.openAlertBox?.({ type: 'success', msg: isEdit ? 'Home slide updated successfully!' : 'Home slide created successfully!' });
+        // Re-open the list so the new/updated slide is visible immediately.
+        context?.setIsOpenFullScreenPanel?.({ open: true, model: 'Home Slider Banners' });
+
         // Reset form
         setFormFields({
           title: '',
@@ -83,18 +87,18 @@ const AddHomeSlide = () => {
         });
         setImageFile(null);
       } else {
-        context?.openAlertBox?.({ type: 'error', msg: res?.message || 'Failed to create home slide' });
+        context?.openAlertBox?.({ type: 'error', msg: res?.message || `Failed to ${isEdit ? 'update' : 'create'} home slide` });
       }
     } catch (error) {
-      console.error('Error creating home slide:', error);
-      context?.openAlertBox?.({ type: 'error', msg: 'Error creating home slide: ' + error.message });
+      console.error('Error saving home slide:', error);
+      context?.openAlertBox?.({ type: 'error', msg: 'Error saving home slide: ' + error.message });
     } finally {
       setSubmitting(false);
     }
   };
 
   // Check if form is valid for submission
-  const isFormValid = imageFile !== null;
+  const isFormValid = isEdit || imageFile !== null;
 
   return (
     <section className='p-5 bg-gray-50'>
@@ -197,15 +201,8 @@ const AddHomeSlide = () => {
           disabled={submitting || !isFormValid}
           className='btn-blue btn-lg w-full gap-2'
         >
-          {submitting ? 'Publishing...' : 'Publish Slide'} <MdCloudUpload className='text-[18px]' />
+          {submitting ? 'Saving...' : isEdit ? 'Update Slide' : 'Publish Slide'} <MdCloudUpload className='text-[18px]' />
         </Button>
-
-        {/* Debug info - remove in production */}
-        <div className="mt-3 p-2 bg-gray-100 rounded text-xs">
-          <p>Form Valid: {isFormValid ? 'Yes' : 'No'}</p>
-          <p>Image: {imageFile ? imageFile.name : 'None'}</p>
-          <p>Submitting: {submitting ? 'Yes' : 'No'}</p>
-        </div>
       </form>
     </section>
   );

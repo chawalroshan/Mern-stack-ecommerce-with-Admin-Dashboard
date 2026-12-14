@@ -1,12 +1,10 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { MyContext } from '../../App'
 import { fetchDataFromApi } from '../../utils/api'
 import { IoMdTime } from "react-icons/io"
 
 const BlogDetail = () => {
   const { slug } = useParams()
-  const context = useContext(MyContext)
   const [blog, setBlog] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -23,7 +21,7 @@ const BlogDetail = () => {
       } else {
         setError(true)
       }
-    } catch (err) {
+    } catch {
       setError(true)
     } finally {
       setLoading(false)

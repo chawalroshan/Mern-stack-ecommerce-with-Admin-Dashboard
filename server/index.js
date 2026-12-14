@@ -63,6 +63,8 @@ app.use('/api/cart',cartRouter)
 app.use('/api/myList', myListRouter)
 app.use('/api/address',addressRouter)
 app.use('/api/homeSlider',homeSliderRouter)
+// Client + admin call this router as /api/sliders; keep the old path as an alias.
+app.use('/api/sliders',homeSliderRouter)
 app.use('/api/orders', orderRouter)
 app.use('/api/notifications', notificationRouter)
 app.use('/api/payment', paymentRouter)

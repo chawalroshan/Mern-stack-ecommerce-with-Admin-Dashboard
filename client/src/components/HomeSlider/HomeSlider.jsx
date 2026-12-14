@@ -1,9 +1,36 @@
 import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Autoplay } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/navigation'
 import { fetchDataFromApi } from '../../utils/api'
+
+// The banners the home page used before sliders became dynamic. Used as a
+// fallback so the hero never collapses when no slider is published yet.
+const FALLBACK_SLIDES = [
+  { _id: 'fallback-sale', image: '/images/banner-sale.svg', title: 'Big Saving Days Sale', link: '/productListing' },
+  { _id: 'fallback-arrivals', image: '/images/banner-arrivals.svg', title: 'New Arrivals', link: '/productListing' },
+  { _id: 'fallback-shipping', image: '/images/banner-shipping.svg', title: 'Free Delivery', link: '/productListing' },
+]
+
+const SlideImage = ({ slide }) => {
+  const image = (
+    <img
+      src={slide.image}
+      alt={slide.title || 'Banner'}
+      className='w-full h-auto block'
+    />
+  )
+
+  if (!slide.link) return image
+
+  return slide.link.startsWith('/') ? (
+    <Link to={slide.link} aria-label={slide.title || 'Shop now'}>{image}</Link>
+  ) : (
+    <a href={slide.link} target='_blank' rel='noopener noreferrer' aria-label={slide.title || 'Shop now'}>{image}</a>
+  )
+}
 
 const HomeSlider = () => {
   const [slides, setSlides] = useState([])
@@ -13,34 +40,21 @@ const HomeSlider = () => {
     fetchDataFromApi('/api/sliders/active')
       .then((res) => {
         if (res?.success && Array.isArray(res.sliders)) {
-          setSlides(res.sliders.filter((s) => s.image))
+          const active = res.sliders.filter((s) => s.image)
+          if (active.length) setSlides(active)
         }
       })
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
 
+  const items = slides.length ? slides : FALLBACK_SLIDES
+
   if (loading) {
     return (
       <div className="homeSlider py-4">
         <div className="container">
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-pulse rounded-full h-12 w-12 bg-gray-200 dark:bg-slate-800"></div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (slides.length === 0) {
-    return (
-      <div className="homeSlider py-4">
-        <div className="container">
-          <div className="flex items-center justify-center h-64 bg-gray-50 dark:bg-slate-900 rounded-xl">
-            <div className="text-center text-gray-500 dark:text-slate-400 text-sm">
-              No active sliders. Add one in Admin → Home Slides.
-            </div>
-          </div>
+          <div className="h-[220px] md:h-[420px] w-full animate-pulse rounded-[20px] bg-gray-200 dark:bg-slate-800"></div>
         </div>
       </div>
     )
@@ -50,27 +64,20 @@ const HomeSlider = () => {
     <div className="homeSlider py-4">
       <div className="container">
         <Swiper
-          spaceBetween={0}
+          spaceBetween={10}
           navigation={true}
           modules={[Navigation, Autoplay]}
-          loop={true}
+          loop={items.length > 1}
           autoplay={{
-            delay: 3000,
+            delay: 3500,
             disableOnInteraction: false,
           }}
           className="mySwiper w-full"
         >
-          {slides.map((slide, idx) => (
-            <SwiperSlide key={slide._id || idx}>
-              <div className="item rounded-[20px] overflow-hidden group relative">
-                <img
-                  src={slide.image}
-                  alt={slide.title || 'Banner'}
-                  className="w-full h-[400px] md:h-[500px] object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                {slide.link && (
-                  <LinkToProduct slide={slide} />
-                )}
+          {items.map((slide) => (
+            <SwiperSlide key={slide._id}>
+              <div className="item rounded-[20px] overflow-hidden bg-gray-100 dark:bg-slate-800">
+                <SlideImage slide={slide} />
               </div>
             </SwiperSlide>
           ))}
@@ -79,9 +86,5 @@ const HomeSlider = () => {
     </div>
   )
 }
-
-const LinkToProduct = ({ slide }) => (
-  <a href={slide.link || '/'} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 cursor-pointer"></a>
-)
 
 export default HomeSlider

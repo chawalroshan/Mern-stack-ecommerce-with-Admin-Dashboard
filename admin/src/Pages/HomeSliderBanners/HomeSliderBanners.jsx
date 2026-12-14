@@ -258,11 +258,11 @@ const HomeSliderBanners = () => {
                     <TableCell>
                       <div className="flex items-center">
                         <img
-                          src={`/uploads/${slider.image}`} // Adjust path based on your backend
+                          src={slider.image}
                           alt={slider.title || 'Slider image'}
-                          className="w-[200px] h-[80px] object-cover rounded-md"
+                          className="w-[200px] h-[80px] object-cover rounded-md bg-gray-100"
                           onError={(e) => {
-                            e.target.src = '/placeholder.svg';
+                            e.target.src = '/logo.svg';
                           }}
                         />
                       </div>
@@ -307,8 +307,7 @@ const HomeSliderBanners = () => {
                           <Button 
                             sx={{ minWidth: 30, width: 30, height: 30, borderRadius: '50%', background: '#fefefe', p: 0 }}
                             onClick={() => {
-                              // Implement view functionality or preview
-                              window.open(`/uploads/${slider.image}`, '_blank');
+                              window.open(slider.image, '_blank');
                             }}
                           >
                             <FaRegEye className='text-[18px] text-gray-800' />

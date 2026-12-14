@@ -1,10 +1,8 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MyContext } from '../../App'
 import { fetchDataFromApi } from '../../utils/api'
 
 const BlogListing = () => {
-  const context = useContext(MyContext)
   const [blogs, setBlogs] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
