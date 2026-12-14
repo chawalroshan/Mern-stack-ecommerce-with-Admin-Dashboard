@@ -3,7 +3,7 @@ import { RiMenu2Line } from "react-icons/ri";
 import { LiaAngleDownSolid } from "react-icons/lia";
 import { Link } from 'react-router-dom';
 import { GoRocket } from "react-icons/go";
-import CategoryPanel from './Categorypanel';
+import CategoryPanel from './CategoryPanel';
 import React, { useState, useEffect, useContext } from 'react';
 import './style.css';
 import { MyContext } from '../../App';
