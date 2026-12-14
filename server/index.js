@@ -21,6 +21,7 @@ import recommendationRouter from './routes/recommendation.route.js';
 import assistantRouter from './routes/assistant.route.js';
 import settingsRouter from './routes/settings.route.js';
 import newsletterRouter from './routes/newsletter.route.js';
+import blogRouter from './routes/blog.route.js';
 
 
 const PORT = process.env.PORT || 8000; 
@@ -69,6 +70,7 @@ app.use('/api/recommendations', recommendationRouter);
 app.use('/api/assistant', assistantRouter);
 app.use('/api/site', settingsRouter);
 app.use('/api/newsletter', newsletterRouter);
+app.use('/api/blog', blogRouter);
 
 connectDB().then(() => {
     app.listen(PORT, () => {

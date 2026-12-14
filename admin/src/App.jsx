@@ -35,7 +35,14 @@ import EditCategory from './Pages/Category/editCategory'
 import EditSubCategory from './Pages/SubCategory/EditSubCategory'
 import EditProduct from './Pages/Products/EditProduct'
 import AIAssistant from './components/AIAssistant/AIAssistant'
+import EditCategory from './Pages/Category/editCategory'
+import EditSubCategory from './Pages/SubCategory/EditSubCategory'
+import EditProduct from './Pages/Products/EditProduct'
+import AIAssistant from './components/AIAssistant/AIAssistant'
 import SiteSettings from './Pages/Settings/Settings'
+import BlogList from './Pages/Blog/BlogList'
+import AddEditBlog from './Pages/Blog/AddEditBlog'
+import { useNavigate } from 'react-router-dom'
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />
@@ -98,12 +105,16 @@ const router = createBrowserRouter([
       { path: '/orders', element: <Orders /> },
       { path: '/profile', element: <Profile /> },
       { path: '/settings', element: <SiteSettings /> },
+      { path: '/blog', element: <BlogList /> },
+      { path: '/blog/add', element: <AddEditBlog onClose={() => navigate('/blog')} /> },
+      { path: '/blog/edit/:id', element: <AddEditBlog onClose={() => navigate('/blog')} /> },
     ],
   },
   { path: '*', element: <Navigate to='/' replace /> },
 ])
 
 function App() {
+  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [isLogin, setIsLogin] = useState(false)
   const [authLoading, setAuthLoading] = useState(true)

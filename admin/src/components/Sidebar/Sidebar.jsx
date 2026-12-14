@@ -9,6 +9,7 @@ import { TbCategory } from "react-icons/tb";
 import { IoBagCheckOutline } from "react-icons/io5";
 import { IoIosLogOut } from "react-icons/io";
 import { FaCog } from "react-icons/fa";
+import { FaFileText } from "react-icons/fa";
 import { FaAngleDown } from "react-icons/fa";
 import { Collapse } from 'react-collapse';
 import { MyContext } from '../../context/MyContext';
@@ -193,6 +194,15 @@ const Sidebar = () => {
                         <Button className='w-full !capitalize !justify-start flex items-center !gap-3 text-[14px] !text-[rgba(0,0,0,0.8)] !font-[500] !py-2 hover:!bg-[#f1f1f1]'>
                             <FaCog className='text-[18px]' />
                             <span>Site Settings (CMS)</span>
+                        </Button>
+                    </Link>
+                </li>
+
+                <li>
+                    <Link to='/blog'>
+                        <Button className='w-full !capitalize !justify-start flex items-center !gap-3 text-[14px] !text-[rgba(0,0,0,0.8)] !font-[500] !py-2 hover:!bg-[#f1f1f1]'>
+                            <FaFileText className='text-[18px]' />
+                            <span>Blog Posts</span>
                         </Button>
                     </Link>
                 </li>

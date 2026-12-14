@@ -81,6 +81,14 @@ const userSchema = mongoose.Schema({
         type: String,
         enum: ['ADMIN', 'USER'],
         default: 'USER'
+    },
+    isTestAccount: {
+        type: Boolean,
+        default: false
+    },
+    expiresAt: {
+        type: Date,
+        default: null
     }
 }, {
     timestamps: true

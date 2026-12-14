@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import HomeSlider from '../../components/HomeSlider/HomeSlider';
 import HomeCatSlider from '../../components/HomeCatSlider/HomeCatSlider';
 import { LiaShippingFastSolid } from "react-icons/lia";
@@ -14,6 +14,7 @@ import { Navigation } from 'swiper/modules';
 import BlogItem from '../../components/BlogItem/BlogItem';
 import PersonalizedRecommendations from '../../components/recommendeation/PersonalizedRecommendations';
 import { MyContext } from '../../App';
+import { fetchDataFromApi } from '../../utils/api';
 
 const Home = () => {
   const [value, setValue] = useState(0);
@@ -29,6 +30,18 @@ const Home = () => {
   const featuredProducts = context.featuredProducts?.length || 0;
 
   const hero = context.siteSettings?.hero;
+
+  const [blogs, setBlogs] = useState([]);
+  const [blogsLoading, setBlogsLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDataFromApi('/api/blog', { page: 1, limit: 6 }).then((res) => {
+      if (res?.success && res.data) {
+        setBlogs(res.data);
+      }
+      setBlogsLoading(false);
+    }).catch(() => setBlogsLoading(false));
+  }, []);
 
   return (
     <>
@@ -183,51 +196,36 @@ const Home = () => {
                   View All Posts →
                 </button>
               </div>
-              <Swiper
-                slidesPerView={1}
-                spaceBetween={20}
-                navigation={true}
-                modules={[Navigation]}
-                breakpoints={{
-                  480: { slidesPerView: 2 },
-                  768: { slidesPerView: 3 },
-                  1024: { slidesPerView: 4 },
-                }}
-                className="blogSlider"
-              >
-                <SwiperSlide>
-                  <BlogItem 
-                    title="Summer Fashion Trends 2024"
-                    excerpt="Discover the hottest fashion trends for this summer season"
-                    image="/images/blog-1.svg"
-                    date="May 15, 2024"
-                  />
-                </SwiperSlide>
-                <SwiperSlide>
-                  <BlogItem 
-                    title="How to Style Casual Outfits"
-                    excerpt="Tips and tricks for perfect casual styling"
-                    image="/images/blog-2.svg"
-                    date="May 10, 2024"
-                  />
-                </SwiperSlide>
-                <SwiperSlide>
-                  <BlogItem 
-                    title="The Rise of Sustainable Fashion"
-                    excerpt="How eco-friendly fashion is changing the industry"
-                    image="/images/blog-3.svg"
-                    date="May 5, 2024"
-                  />
-                </SwiperSlide>
-                <SwiperSlide>
-                  <BlogItem 
-                    title="Accessorizing Your Look"
-                    excerpt="Complete your outfit with perfect accessories"
-                    image="/images/blog-4.svg"
-                    date="April 28, 2024"
-                  />
-                </SwiperSlide>
-              </Swiper>
+              {blogsLoading ? (
+                <div className='py-10 text-center text-sm text-gray-500'>Loading blogs…</div>
+              ) : blogs.length === 0 ? (
+                <div className='py-10 text-center text-sm text-gray-500'>No blog posts yet.</div>
+              ) : (
+                <Swiper
+                  slidesPerView={1}
+                  spaceBetween={20}
+                  navigation={true}
+                  modules={[Navigation]}
+                  breakpoints={{
+                    480: { slidesPerView: 2 },
+                    768: { slidesPerView: 3 },
+                    1024: { slidesPerView: 4 },
+                  }}
+                  className="blogSlider"
+                >
+                  {blogs.map((blog) => (
+                    <SwiperSlide key={blog._id}>
+                      <BlogItem
+                        title={blog.title}
+                        excerpt={blog.excerpt}
+                        image={blog.image}
+                        date={new Date(blog.createdAt).toLocaleDateString()}
+                        slug={blog.slug}
+                      />
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
+              )}
             </div>
           </section>
         </div>

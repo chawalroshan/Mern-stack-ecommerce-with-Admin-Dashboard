@@ -34,6 +34,8 @@ import {
 } from './utils/api'
 import Address from './Pages/Address/Address'
 import AIAssistant from './components/AIAssistant/AIAssistant'
+import BlogListing from './Pages/BlogListing/BlogListing'
+import BlogDetail from './Pages/BlogDetail/BlogDetail'
 
 
 const MyContext = createContext();
@@ -1018,6 +1020,8 @@ function App() {
             <Route path='/orders' element={<Orders />} />
             <Route path='/orders/:id' element={<Orders />} />
             <Route path='/address' element={<Address />} />
+            <Route path='/blog' element={<BlogListing />} />
+            <Route path='/blog/:slug' element={<BlogDetail />} />
           </Routes>
           <Footer />
           <AIAssistant />
