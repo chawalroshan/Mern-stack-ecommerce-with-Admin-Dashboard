@@ -1,5 +1,5 @@
 import OrderModel from '../models/order.model.js';
-import CartProductModel from '../models/cartProduct.model.js';
+import CartProductModel from '../models/cartproduct.model.js';
 import NotificationModel from '../models/notification.model.js';
 import UserModel from '../models/user.model.js';
 import ProductModel from '../models/product.model.js'; // Import to ensure model is registered

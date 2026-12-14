@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import HomeSlider from '../../components/HomeSlider/HomeSlider';
-import HomeCatSlider from '../../components/HomeCatSlider/HomeCatslider';
+import HomeCatSlider from '../../components/HomeCatSlider/HomeCatSlider';
 import { LiaShippingFastSolid } from "react-icons/lia";
 import AdsBannerSlider from '../../components/AdsBannerSlider/AdsBannerSlider';
 import Tabs from '@mui/material/Tabs';
