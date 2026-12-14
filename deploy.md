@@ -1,0 +1,189 @@
+# Deployment Guide
+
+Deploy this MERN e-commerce project with:
+
+- **Backend API** → Render (free tier)
+- **Storefront Frontend** → Vercel (free tier)
+- **Admin Dashboard** → Vercel (free tier)
+- **Database** → MongoDB Atlas (free tier)
+
+---
+
+## Project Names (use these so you can identify them)
+
+| Project | Platform | Name |
+|---------|----------|------|
+| Backend API | Render | `mern-ecommerce-api` |
+| Storefront | Vercel | `mern-ecommerce-client` |
+| Admin Dashboard | Vercel | `mern-ecommerce-admin` |
+
+---
+
+## Prerequisites
+
+1. Push your code to GitHub.
+2. Create a free MongoDB Atlas cluster at [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas).
+3. Get your Atlas connection string (`MONGODB_URI`).
+4. Get Cloudinary credentials (image upload) — optional but needed for product images.
+
+---
+
+## Step 1: Deploy Backend on Render
+
+### Option A: Using `render.yaml` (auto-configured)
+
+A `render.yaml` is already at the repo root. Render will detect it when you connect your GitHub repo.
+
+### Option B: Manual setup in Render dashboard
+
+1. Go to [Render](https://render.com) → **New → Web Service**
+2. Connect GitHub → select this repo
+3. Configure:
+   - **Name:** `mern-ecommerce-api`
+   - **Runtime:** Node
+   - **Root Directory:** `server`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+4. Add these **Environment Variables** (fill in your own values):
+
+| Variable | Example Value |
+|----------|---------------|
+| `NODE_ENV` | `production` |
+| `PORT` | `10000` |
+| `MONGODB_URI` | `mongodb+srv://...` |
+| `SECRET_KEY_ACCESS_TOKEN` | `<long random string>` |
+| `SECRET_KEY_REFRESH_TOKEN` | `<long random string>` |
+| `JSON_WEB_TOKEN_SECRET_KEY` | `<long random string>` |
+| `cloudinary_Config_Cloud_Name` | your cloud name |
+| `cloudinary_Config_api_key` | your key |
+| `cloudinary_Config_api_secret` | your secret |
+| `OPENAI_API_KEY` | optional — for AI assistant |
+| `GEMINI_API_KEY` | optional — for AI assistant |
+| `ADMIN_NAME` | `Roshan Chawal` |
+| `ADMIN_EMAIL` | `chawalroshan@gmail.com` |
+| `ADMIN_PASSWORD` | `roshan123` |
+
+5. Deploy. Render gives you a URL like:  
+   `https://mern-ecommerce-api.onrender.com`
+
+---
+
+## Step 2: Seed the Admin Account
+
+After the backend is live, create the admin user so you can log in to the admin panel:
+
+```bash
+# Run locally against your production Atlas DB
+ADMIN_NAME="Roshan Chawal" ADMIN_EMAIL=chawalroshan@gmail.com ADMIN_PASSWORD=roshan123 npm run seed:admin --prefix server
+```
+
+Or use the **Shell** in your Render service dashboard and run:
+
+```bash
+npm run seed:admin
+```
+
+Admin credentials:
+- **Email:** `chawalroshan@gmail.com`
+- **Password:** `roshan123`
+- **Role:** `ADMIN`
+
+---
+
+## Step 3: Update CORS (Backend)
+
+Edit `server/index.js` so the backend accepts requests from your Vercel frontends:
+
+```javascript
+app.use(cors({
+    origin: [
+        'https://mern-ecommerce-client.vercel.app',
+        'https://mern-ecommerce-admin.vercel.app',
+        'http://localhost:5173',
+        'http://localhost:5174'
+    ],
+    credentials: true
+}));
+```
+
+Commit and push this change.
+
+---
+
+## Step 4: Deploy Frontends on Vercel
+
+Deploy `client` and `admin` as **two separate Vercel projects**.
+
+### Common settings for both
+
+Add a `vercel.json` in each folder (already present or create them):
+
+**`client/vercel.json`**
+```json
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm install",
+  "framework": "vite"
+}
+```
+
+**`admin/vercel.json`**
+```json
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm install",
+  "framework": "vite"
+}
+```
+
+### Project A: Storefront (`client`)
+
+1. Go to [Vercel](https://vercel.com) → **Add New → Project**
+2. Import this GitHub repo
+3. **Framework Preset:** Vite
+4. **Root Directory:** `client`
+5. **Build Command:** `npm run build`
+6. **Output Directory:** `dist`
+7. **Environment Variables:**
+   - `VITE_API_URL` = `https://mern-ecommerce-api.onrender.com`
+8. **Project Name:** `mern-ecommerce-client`
+9. Deploy → Live at: `https://mern-ecommerce-client.vercel.app`
+
+### Project B: Admin Dashboard (`admin`)
+
+1. Go to [Vercel](https://vercel.com) → **Add New → Project**
+2. Import this GitHub repo
+3. **Framework Preset:** Vite
+4. **Root Directory:** `admin`
+5. **Build Command:** `npm run build`
+6. **Output Directory:** `dist`
+7. **Environment Variables:**
+   - `VITE_API_URL` = `https://mern-ecommerce-api.onrender.com`
+8. **Project Name:** `mern-ecommerce-admin`
+9. Deploy → Live at: `https://mern-ecommerce-admin.vercel.app`
+
+---
+
+## Step 5: Verify
+
+| Link | What to check |
+|------|---------------|
+| `https://mern-ecommerce-client.vercel.app` | Storefront loads, search works, product pages load images |
+| `https://mern-ecommerce-admin.vercel.app` | Login with `chawalroshan@gmail.com` / `roshan123`, dark mode toggle, CMS settings page |
+| `https://mern-ecommerce-api.onrender.com` | Returns `{"message":"server is running 10000"}` |
+
+---
+
+## Security Notes
+
+- **Never commit `.env` files to GitHub.** They are already in `.gitignore`.
+- Add real secrets only in the Render/Vercel dashboard environment variables.
+- The default admin password (`roshan123`) is for portfolio/demo use only — change it before showing publicly.
+
+---
+
+## Auto-Deploy
+
+Both Vercel and Render auto-deploy when you push to GitHub. No manual redeploy needed for future changes.
