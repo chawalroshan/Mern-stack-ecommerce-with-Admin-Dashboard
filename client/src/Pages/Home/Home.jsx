@@ -187,8 +187,8 @@ const Home = () => {
           </section>
 
           {/* Blog Section */}
-          <section className='py-12 pt-10 bg-white border-t border-[rgba(0,0,0,0.05)] dark:border-slate-800 dark:bg-slate-900'>
-            <div className='container mx-auto px-4'>
+          <section className='py-10 bg-white border-t border-[rgba(0,0,0,0.05)]'>
+            <div className='container'>
               <div className="flex justify-between items-center mb-6">
                 <div>
                   <h3 className='text-[24px] font-[600] mb-1'>From Our Blog</h3>

@@ -48,6 +48,72 @@ h1,h2.h3,h4,h5,h6{
   margin: auto;
 }
 
+/* Blog article body — @tailwindcss/typography is not installed, so style
+   the admin-authored HTML directly instead of relying on `.prose`. */
+.blog-content {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #4b5563;
+}
+.blog-content p {
+  font-size: 15px;
+  line-height: 1.9;
+  margin-bottom: 16px;
+}
+.blog-content h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111;
+  margin: 28px 0 12px;
+}
+.blog-content h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+  margin: 24px 0 10px;
+}
+.blog-content h4 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #111;
+  margin: 20px 0 8px;
+}
+.blog-content ul,
+.blog-content ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+.blog-content ul { list-style: disc; }
+.blog-content ol { list-style: decimal; }
+.blog-content li { margin-bottom: 8px; }
+.blog-content a {
+  color: #ff5252;
+  text-decoration: underline;
+}
+.blog-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.blog-content blockquote {
+  margin: 20px 0;
+  padding: 12px 18px;
+  border-left: 4px solid #ff5252;
+  background: #fff5f5;
+  border-radius: 0 8px 8px 0;
+  color: #555;
+}
+.blog-content strong {
+  color: #111;
+  font-weight: 600;
+}
+.blog-content hr {
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  margin: 24px 0;
+}
+
 /* .top-strip .link:hover {
   color: #ff5252;
 } */

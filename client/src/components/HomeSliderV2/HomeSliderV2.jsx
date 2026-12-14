@@ -33,7 +33,7 @@ const HomeSliderV2 = () => {
   if (loading) {
     return (
       <div className="homeSliderV2 py-4">
-        <div className="h-[280px] md:h-[460px] w-full animate-pulse rounded-[20px] bg-gray-200 dark:bg-slate-800"></div>
+        <div className="h-[280px] md:h-[460px] w-full animate-pulse rounded-[20px] bg-gray-200"></div>
       </div>
     )
   }
@@ -56,7 +56,7 @@ const HomeSliderV2 = () => {
       >
         {items.map((slide) => (
           <SwiperSlide key={slide._id}>
-            <div className="item w-full overflow-hidden bg-gray-100 dark:bg-slate-800">
+            <div className="item w-full overflow-hidden bg-gray-100">
               {slide.link?.startsWith('/') ? (
                 <Link to={slide.link} aria-label={slide.title || 'Shop now'}>
                   <img className="w-full h-auto block" src={slide.image} alt={slide.title || 'Banner'} />

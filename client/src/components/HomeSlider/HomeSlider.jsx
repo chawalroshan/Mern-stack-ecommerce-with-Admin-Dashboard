@@ -54,7 +54,7 @@ const HomeSlider = () => {
     return (
       <div className="homeSlider py-4">
         <div className="container">
-          <div className="h-[220px] md:h-[420px] w-full animate-pulse rounded-[20px] bg-gray-200 dark:bg-slate-800"></div>
+          <div className="h-[220px] md:h-[420px] w-full animate-pulse rounded-[20px] bg-gray-200"></div>
         </div>
       </div>
     )
@@ -76,7 +76,7 @@ const HomeSlider = () => {
         >
           {items.map((slide) => (
             <SwiperSlide key={slide._id}>
-              <div className="item rounded-[20px] overflow-hidden bg-gray-100 dark:bg-slate-800">
+              <div className="item rounded-[20px] overflow-hidden bg-gray-100">
                 <SlideImage slide={slide} />
               </div>
             </SwiperSlide>
