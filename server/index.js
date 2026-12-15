@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import helmet from 'helmet';
 import connectDB from './config/connectDB.js';
+import { createOriginChecker } from './config/corsOrigins.js';
 import userRouter from './routes/user.route.js';
 import categoryRouter from './routes/category.route.js';
 import productRouter from './routes/product.route.js'
@@ -33,33 +34,15 @@ const app = express();
 app.set('trust proxy', 1);
 
 // First-party frontends. Anything else is rejected for CORS and, more
-// importantly, for cross-origin state-changing requests.
-const DEFAULT_ORIGINS = [
-    'https://mern-ecommerce-client.vercel.app',
-    'https://mern-ecommerce-admin.vercel.app',
-];
-const DEV_ORIGINS = [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'http://127.0.0.1:5173',
-    'http://127.0.0.1:5174',
-];
-const envOrigins = (process.env.CORS_ORIGINS || '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-
-const allowedOrigins = new Set([
-    ...DEFAULT_ORIGINS,
-    ...envOrigins,
-    ...(process.env.NODE_ENV === 'production' ? [] : DEV_ORIGINS),
-]);
+// importantly, for cross-origin state-changing requests. The list lives in
+// config/corsOrigins.js so the deployed domains are not buried in here.
+const isAllowedOrigin = createOriginChecker(process.env);
 
 app.use(cors({
     origin(origin, callback) {
         // No Origin header: curl, server-to-server, native apps.
         if (!origin) return callback(null, true);
-        return callback(null, allowedOrigins.has(origin));
+        return callback(null, isAllowedOrigin(origin));
     },
     credentials: true
 }));
@@ -74,7 +57,7 @@ app.use((request, response, next) => {
 
     const origin = request.headers.origin;
 
-    if (!origin || allowedOrigins.has(origin)) {
+    if (isAllowedOrigin(origin)) {
         return next();
     }
 
