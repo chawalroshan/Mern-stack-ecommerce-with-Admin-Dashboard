@@ -46,6 +46,7 @@ const MyAccount = () => {
     const validValue = Object.values(formFields).every(el => el);
 
     const [changePassword, setChangePassword] = useState({
+        currentPassword: '',
         newPassword: '',
         confirmPassword: ''
     })
@@ -54,6 +55,14 @@ const MyAccount = () => {
 
     const handleSubmitChangePassword = (e) => {
         e.preventDefault();
+        if (changePassword.currentPassword === '') {
+            context.openAlertBox({
+                type: 'error',
+                msg: 'Please enter your current password'
+            });
+            return false;
+        }
+
         if (changePassword.newPassword === '') {
             context.openAlertBox({
                 type: 'error',
@@ -80,37 +89,23 @@ const MyAccount = () => {
 
         setIsLoading2(true);
 
-        // Get email from localStorage
-        const userEmail = localStorage.getItem('userEmail');
-        
-        if (!userEmail) {
-            context.openAlertBox({
-                type: 'error',
-                msg: 'User email not found. Please login again.'
-            });
-            return false;
-        }
-        
-        // Prepare data for the API call
+        // The API takes the account from the session token and re-checks the
+        // current password, so nothing is trusted from localStorage.
         const passwordData = {
-            email: userEmail,
+            currentPassword: changePassword.currentPassword,
             newPassword: changePassword.newPassword,
             confirmPassword: changePassword.confirmPassword
         };
 
-        console.log("Sending password data:", passwordData);
-        console.log("User email from localStorage:", userEmail);
-
-        postData(`/api/user/reset-password`, passwordData)
+        postData(`/api/user/change-password`, passwordData)
             .then((response) => {
-                console.log("Change Password Response:", response);
-
                 if (response.success) {
                     context.openAlertBox({ type: 'success', msg: response.message });
-                            setChangePassword({
-            newPassword: '',
-            confirmPassword: ''
-        });
+                    setChangePassword({
+                        currentPassword: '',
+                        newPassword: '',
+                        confirmPassword: ''
+                    });
                 } else {
                     context.openAlertBox({ type: 'error', msg: response.message || 'Password change failed!' });
                 }
@@ -206,6 +201,7 @@ const MyAccount = () => {
                 mobile: context.userData.mobile || ""
             });
             setChangePassword({
+                currentPassword: "",
                 newPassword: "",
                 confirmPassword: ""
             });
@@ -327,11 +323,26 @@ const MyAccount = () => {
                         <hr />
                         <form className='mt-8' onSubmit={handleSubmitChangePassword}>
                             <div className='flex items-center gap-5'>
-                                
+                                <div className='w-[50%]'>
+                                    <TextField
+                                        label="Current Password"
+                                        type='password'
+                                        variant="outlined"
+                                        size='small'
+                                        name='currentPassword'
+                                        value={changePassword.currentPassword}
+                                        disabled={isLoading2}
+                                        className='w-full'
+                                        onChange={onChangePasswordInput}
+                                    />
+                                </div>
+                            </div>
 
+                            <div className='flex items-center mt-4 gap-5'>
                                 <div className='w-[50%]'>
                                     <TextField
                                         label="New Password"
+                                        type='password'
                                         variant="outlined"
                                         size='small'
                                         name='newPassword'
@@ -347,6 +358,7 @@ const MyAccount = () => {
                                 <div className='w-[50%]'>
                                     <TextField
                                         label="Confirm Password"
+                                        type='password'
                                         variant="outlined"
                                         size='small'
                                         name='confirmPassword'
@@ -378,7 +390,7 @@ const MyAccount = () => {
                                 <Button
                                     type='button'
                                     className='btn-org btn-border btn-lg w-[100px]'
-                                    onClick={() => setChangePassword({ newPassword: "", confirmPassword: "" })}
+                                    onClick={() => setChangePassword({ currentPassword: "", newPassword: "", confirmPassword: "" })}
                                 >
                                     Cancel
                                 </Button>

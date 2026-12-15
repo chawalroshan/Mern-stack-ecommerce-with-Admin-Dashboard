@@ -1,5 +1,5 @@
 import { Router } from "express";
-import auth from "../middlewares/auth.js";
+import auth, { requireAdmin } from "../middlewares/auth.js";
 import {
     createNotificationController,
     getUserNotificationsController,
@@ -10,7 +10,7 @@ import {
 
 const notificationRouter = Router();
 
-notificationRouter.post('/create', auth, createNotificationController);
+notificationRouter.post('/create', auth, requireAdmin, createNotificationController);
 notificationRouter.get('/user', auth, getUserNotificationsController);
 notificationRouter.put('/:id/read', auth, markNotificationReadController);
 notificationRouter.put('/read-all', auth, markAllNotificationsReadController);

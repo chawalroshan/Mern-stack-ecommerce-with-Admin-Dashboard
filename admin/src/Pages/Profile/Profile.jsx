@@ -58,6 +58,7 @@ const Profile = () => {
     const validValue = Object.values(formFields).every(el => el);
 
     const [changePassword, setChangePassword] = useState({
+        currentPassword: '',
         newPassword: '',
         confirmPassword: ''
     })
@@ -66,6 +67,14 @@ const Profile = () => {
 
     const handleSubmitChangePassword = (e) => {
         e.preventDefault();
+        if (changePassword.currentPassword === '') {
+            context.openAlertBox({
+                type: 'error',
+                msg: 'Please enter your current password'
+            });
+            return false;
+        }
+
         if (changePassword.newPassword === '') {
             context.openAlertBox({
                 type: 'error',
@@ -92,34 +101,20 @@ const Profile = () => {
 
         setIsLoading2(true);
 
-        // Get email from localStorage
-        const userEmail = localStorage.getItem('userEmail');
-
-        if (!userEmail) {
-            context.openAlertBox({
-                type: 'error',
-                msg: 'User email not found. Please login again.'
-            });
-            return false;
-        }
-
-        // Prepare data for the API call
+        // The API derives the account from the session token and re-checks the
+        // current password, so no email has to be trusted from localStorage.
         const passwordData = {
-            email: userEmail,
+            currentPassword: changePassword.currentPassword,
             newPassword: changePassword.newPassword,
             confirmPassword: changePassword.confirmPassword
         };
 
-        console.log("Sending password data:", passwordData);
-        console.log("User email from localStorage:", userEmail);
-
-        postData(`/api/user/reset-password`, passwordData)
+        postData(`/api/user/change-password`, passwordData)
             .then((response) => {
-                console.log("Change Password Response:", response);
-
                 if (response.success) {
                     context.openAlertBox({ type: 'success', msg: response.message });
                     setChangePassword({
+                        currentPassword: '',
                         newPassword: '',
                         confirmPassword: ''
                     });
@@ -554,7 +549,24 @@ const Profile = () => {
                                 <div className='flex items-center gap-5'>
                                     <div className='w-[50%]'>
                                         <TextField
+                                            label="Current Password"
+                                            type='password'
+                                            variant="outlined"
+                                            size='small'
+                                            name='currentPassword'
+                                            value={changePassword.currentPassword}
+                                            disabled={isLoading2}
+                                            className='w-full'
+                                            onChange={onChangePasswordInput}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className='flex items-center mt-4 gap-5'>
+                                    <div className='w-[50%]'>
+                                        <TextField
                                             label="New Password"
+                                            type='password'
                                             variant="outlined"
                                             size='small'
                                             name='newPassword'
@@ -570,6 +582,7 @@ const Profile = () => {
                                     <div className='w-[50%]'>
                                         <TextField
                                             label="Confirm Password"
+                                            type='password'
                                             variant="outlined"
                                             size='small'
                                             name='confirmPassword'

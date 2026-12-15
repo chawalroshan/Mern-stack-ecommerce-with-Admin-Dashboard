@@ -49,7 +49,11 @@ const Verify = () => {
             msg: res?.message || "OTP Verified Successfully!"
           });
           if (!res?.error) {
-            // localStorage.removeItem('userEmail');
+            // The reset form must send this back: the API refuses to change a
+            // password without proof that this email's OTP was verified.
+            if (res?.resetToken) {
+              localStorage.setItem('resetToken', res.resetToken);
+            }
             navigate('/forgot-password');
           }
         })

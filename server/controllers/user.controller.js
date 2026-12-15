@@ -158,6 +158,7 @@ export async function verifyEmailController(request, response) {
             user.verify_email = true;
             user.otp = null;
             user.otpExpires = null;
+            user.otpAttempts = 0;
             await user.save();
             return response.status(200).json({
                 error: false,
@@ -166,6 +167,19 @@ export async function verifyEmailController(request, response) {
             });
 
         } else if (!isCodeValid) {
+            // A 6 digit code is only 1M guesses; without a cap it falls in
+            // minutes. Five misses forces a fresh code.
+            user.otpAttempts = (user.otpAttempts || 0) + 1;
+            await user.save();
+
+            if (user.otpAttempts >= 5) {
+                return response.status(429).json({
+                    error: true,
+                    success: false,
+                    message: 'Too many incorrect codes, request a new one'
+                });
+            }
+
             return response.status(400).json({
                 error: true,
                 success: false,
@@ -604,19 +618,24 @@ export async function forgotPasswordController(request, response) {
     try {
         const { email } = request.body;
 
-        const user = await UserModel.findOne({ email });
-
-        if (!user) {
+        if (!email) {
             return response.status(400).json({
-                message: "Email not available",
+                message: "Provide a valid email address",
                 error: true,
                 success: false
             });
-        } else {
+        }
+
+        const user = await UserModel.findOne({ email });
+
+        // Always answer the same way. A different response for unknown emails
+        // turns this endpoint into a "does this person shop here?" oracle.
+        if (user) {
             const verifyCode = Math.floor(100000 + Math.random() * 900000).toString();
 
             user.otp = verifyCode;
             user.otpExpires = Date.now() + 600000;
+            user.otpAttempts = 0;
 
             await user.save();
 
@@ -626,16 +645,13 @@ export async function forgotPasswordController(request, response) {
                 text: '',
                 html: verificationEmail(user.name, verifyCode)
             });
-
-            return response.json({
-                message: 'Check your email',
-                error: false,
-                success: true
-            });
         }
 
-
-
+        return response.json({
+            message: 'If that email is registered, a reset code is on its way',
+            error: false,
+            success: true
+        });
     } catch (error) {
         return response.status(500).json({
             message: error.message || "Something went wrong",
@@ -661,39 +677,52 @@ export async function verifyForgotPasswordOtp(request, response) {
 
         const user = await UserModel.findOne({ email });
 
-        if (!user) {
-            return response.status(400).json({
-                message: "Email not available",
+        // Same wording whether the account is missing, expired or wrong so the
+        // endpoint cannot be used to probe for registered emails.
+        const invalid = () => response.status(400).json({
+            message: "Invalid or expired code",
+            error: true,
+            success: false
+        });
+
+        if (!user) return invalid();
+
+        if (user.otpAttempts >= 5) {
+            return response.status(429).json({
+                message: "Too many incorrect codes, request a new one",
                 error: true,
                 success: false
             });
         }
 
-        if (user.otpExpires < Date.now()) {
-            return response.status(400).json({
-                message: "OTP is expired",
-                error: true,
-                success: false
-            });
+        if (!user.otpExpires || user.otpExpires < Date.now() || !user.otp) {
+            return invalid();
         }
 
         if (otp !== user.otp) {
-            return response.status(400).json({
-                message: "Invalid OTP",
-                error: true,
-                success: false
-            });
+            user.otpAttempts = (user.otpAttempts || 0) + 1;
+            await user.save();
+            return invalid();
         }
 
-        // Clear OTP fields after successful verification
+        // Clear the code so it cannot be replayed, then hand back a short-lived
+        // proof of verification. resetPassword refuses to run without it.
         user.otp = "";
-        user.otpExpires = "";
+        user.otpExpires = null;
+        user.otpAttempts = 0;
         await user.save();
+
+        const resetToken = jwt.sign(
+            { id: user._id.toString(), email: user.email, purpose: 'password_reset' },
+            process.env.SECRET_KEY_ACCESS_TOKEN,
+            { expiresIn: '10m' }
+        );
 
         return response.json({
             message: "OTP verified successfully",
             error: false,
-            success: true
+            success: true,
+            resetToken
         });
 
     } catch (error) {
@@ -706,14 +735,137 @@ export async function verifyForgotPasswordOtp(request, response) {
 }
 
 
+// Authenticated password change used by the account/profile screens. The old
+// reset endpoint is now reserved for the emailed-OTP flow, so a stolen session
+// alone still needs the current password to rotate it.
+export async function changePasswordController(request, response) {
+    try {
+        const userId = request.userId;
+        const { currentPassword, newPassword, confirmPassword } = request.body;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return response.status(400).json({
+                message: 'Provide currentPassword, newPassword and confirmPassword',
+                error: true,
+                success: false
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return response.status(400).json({
+                message: 'New password and confirm password must be the same',
+                error: true,
+                success: false
+            });
+        }
+
+        if (String(newPassword).length < 6) {
+            return response.status(400).json({
+                message: 'Password must be at least 6 characters',
+                error: true,
+                success: false
+            });
+        }
+
+        const user = await UserModel.findById(userId);
+
+        if (!user) {
+            return response.status(404).json({
+                message: 'User not found',
+                error: true,
+                success: false
+            });
+        }
+
+        if (!user.password) {
+            return response.status(400).json({
+                message: 'This account uses Google login and has no password yet',
+                error: true,
+                success: false
+            });
+        }
+
+        const matches = await bcryptjs.compare(currentPassword, user.password);
+
+        if (!matches) {
+            return response.status(400).json({
+                message: 'Current password is incorrect',
+                error: true,
+                success: false
+            });
+        }
+
+        if (currentPassword === newPassword) {
+            return response.status(400).json({
+                message: 'Choose a password you have not used before',
+                error: true,
+                success: false
+            });
+        }
+
+        const salt = await bcryptjs.genSalt(10);
+        user.password = await bcryptjs.hash(newPassword, salt);
+        await user.save();
+
+        return response.json({
+            message: 'Password updated successfully',
+            error: false,
+            success: true
+        });
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || 'Something went wrong',
+            error: true,
+            success: false
+        });
+    }
+}
+
 // reset password
 export async function resetPassword(request, response) {
     try {
-        const { email, newPassword, confirmPassword } = request.body;
+        const { email, resetToken, newPassword, confirmPassword } = request.body;
 
-        if (!email || !newPassword || !confirmPassword) {
+        if (!email || !resetToken || !newPassword || !confirmPassword) {
             return response.status(400).json({
-                message: 'Provide required fields: email, newPassword, confirmPassword',
+                message: 'Provide required fields: email, resetToken, newPassword, confirmPassword',
+                error: true,
+                success: false
+            });
+        }
+
+        // The token is only issued after a correct OTP, so knowing an email is
+        // no longer enough to take the account over.
+        let verified;
+        try {
+            verified = jwt.verify(resetToken, process.env.SECRET_KEY_ACCESS_TOKEN);
+        } catch {
+            return response.status(401).json({
+                message: 'Reset link expired, request a new code',
+                error: true,
+                success: false
+            });
+        }
+
+        if (verified?.purpose !== 'password_reset' || verified?.email !== email) {
+            return response.status(401).json({
+                message: 'Invalid reset request',
+                error: true,
+                success: false
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return response.status(400).json({
+                message: "New password and confirm password must be the same",
+                error: true,
+                success: false
+            });
+        }
+
+        if (String(newPassword).length < 6) {
+            return response.status(400).json({
+                message: "Password must be at least 6 characters",
                 error: true,
                 success: false
             });
@@ -729,18 +881,14 @@ export async function resetPassword(request, response) {
             });
         }
 
-        if (newPassword !== confirmPassword) {
-            return response.status(400).json({
-                message: "New password and confirm password must be the same",
-                error: true,
-                success: false
-            });
-        }
-
         const salt = await bcryptjs.genSalt(10);
         const hashPassword = await bcryptjs.hash(newPassword, salt);
 
         user.password = hashPassword;
+        user.otp = "";
+        user.otpExpires = null;
+        user.otpAttempts = 0;
+        user.refresh_token = "";
         await user.save();
 
         return response.json({

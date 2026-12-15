@@ -1,5 +1,5 @@
 import { Router } from "express";
-import auth from "../middlewares/auth.js";
+import auth, { requireAdmin } from "../middlewares/auth.js";
 import {
     placeOrderController,
     getUserOrdersController,
@@ -12,8 +12,8 @@ const orderRouter = Router();
 
 orderRouter.post('/place', auth, placeOrderController);
 orderRouter.get('/user-orders', auth, getUserOrdersController);
-orderRouter.get('/admin-orders', auth, getAdminOrdersController);
+orderRouter.get('/admin-orders', auth, requireAdmin, getAdminOrdersController);
 orderRouter.get('/:id', auth, getOrderByIdController);
-orderRouter.put('/:id/status', auth, updateOrderStatusController);
+orderRouter.put('/:id/status', auth, requireAdmin, updateOrderStatusController);
 
 export default orderRouter;

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import auth from "../middlewares/auth.js";
+import auth, { requireAdmin } from "../middlewares/auth.js";
 import upload from "../middlewares/multer.js";
 import {
   createproduct,
@@ -26,10 +26,10 @@ import {
 const productRouter = Router();
 
 // image upload for products
-productRouter.post("/uploadImages", auth, upload.array("images"), uploadImages);
+productRouter.post("/uploadImages", auth, requireAdmin, upload.array("images"), uploadImages);
 
 // create product
-productRouter.post("/create-product", auth, createproduct);
+productRouter.post("/create-product", auth, requireAdmin, createproduct);
 
 // listing & filters
 productRouter.get("/getAllProducts", getAllProducts);
@@ -48,19 +48,20 @@ productRouter.get("/getAllFeaturedProducts", getAllFeaturedProducts);
 productRouter.get("/:id", getProduct);
 
 // delete product
-productRouter.delete("/delete/:id", auth, deleteProducts);
-productRouter.post("/deleteMany", auth, deleteMultipleProducts);
+productRouter.delete("/delete/:id", auth, requireAdmin, deleteProducts);
+productRouter.post("/deleteMany", auth, requireAdmin, deleteMultipleProducts);
 
 // delete single image from cloudinary (by URL)
-productRouter.delete("/deleteImage", auth, removeImageFromClodinary);
+productRouter.delete("/deleteImage", auth, requireAdmin, removeImageFromClodinary);
 
 // update product (with optional new images)
 productRouter.put(
   "/updateProduct/:id",
   auth,
+  requireAdmin,
   upload.array("images"),
   updateProduct
 );
-productRouter.post("/create-product-with-images", auth, upload.array("images"), createProductWithImages);
+productRouter.post("/create-product-with-images", auth, requireAdmin, upload.array("images"), createProductWithImages);
 
 export default productRouter;

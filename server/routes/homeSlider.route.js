@@ -7,23 +7,23 @@ import {
   updateSlider,
   deleteSlider
 } from '../controllers/homeSlider.controller.js';
-import auth from '../middlewares/auth.js'; // if you have auth middleware
+import auth, { requireAdmin } from '../middlewares/auth.js';
 
 const homeSliderRouter = Router();
 
 // POST /api/sliders/  (create with image)
-homeSliderRouter.post('/', auth, upload.single('image'), createSlider);
+homeSliderRouter.post('/', auth, requireAdmin, upload.single('image'), createSlider);
 
 // GET /api/sliders/  (admin)
-homeSliderRouter.get('/', auth, getSliders);
+homeSliderRouter.get('/', auth, requireAdmin, getSliders);
 
 // GET /api/sliders/active  (client)
 homeSliderRouter.get('/active', getActiveSliders);
 
 // PUT /api/sliders/:id  (update, optional new image)
-homeSliderRouter.put('/:id', auth, upload.single('image'), updateSlider);
+homeSliderRouter.put('/:id', auth, requireAdmin, upload.single('image'), updateSlider);
 
 // DELETE /api/sliders/:id
-homeSliderRouter.delete('/:id', auth, deleteSlider);
+homeSliderRouter.delete('/:id', auth, requireAdmin, deleteSlider);
 
 export default homeSliderRouter;

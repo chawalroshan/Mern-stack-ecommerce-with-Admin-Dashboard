@@ -43,21 +43,30 @@ const ResetPassword = () => {
         }
     
         const userEmail = localStorage.getItem('userEmail');
+        const resetToken = localStorage.getItem('resetToken');
     
         if (!userEmail) {
             context.openAlertBox({ type: 'error', msg: "User email not found!" });
+            return;
+        }
+
+        if (!resetToken) {
+            context.openAlertBox({ type: 'error', msg: "Your reset link expired. Please request a new code." });
+            navigate('/login');
             return;
         }
     setLoading(true);
 
         postData("/api/user/reset-password", {
             email: userEmail,
+            resetToken: resetToken,
             newPassword: newPassword,
             confirmPassword: confirmPassword
         }).then((res) => {
             if (res?.error === false) {
                 localStorage.removeItem("userEmail");
-        localStorage.removeItem("actionType");
+                localStorage.removeItem("actionType");
+                localStorage.removeItem("resetToken");
                 context.openAlertBox({ type: 'success', msg: res.message || "Password reset successfully!" });
                 navigate("/login");
             } else {

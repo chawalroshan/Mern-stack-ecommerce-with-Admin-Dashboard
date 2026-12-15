@@ -28,10 +28,62 @@ const PORT = process.env.PORT || 8000;
 
 const app = express();
 
+// Render/Vercel sit in front of the app, so trust one proxy hop for req.ip
+// (rate limiting) and the secure-cookie detection.
+app.set('trust proxy', 1);
+
+// First-party frontends. Anything else is rejected for CORS and, more
+// importantly, for cross-origin state-changing requests.
+const DEFAULT_ORIGINS = [
+    'https://mern-ecommerce-client.vercel.app',
+    'https://mern-ecommerce-admin.vercel.app',
+];
+const DEV_ORIGINS = [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5174',
+];
+const envOrigins = (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+const allowedOrigins = new Set([
+    ...DEFAULT_ORIGINS,
+    ...envOrigins,
+    ...(process.env.NODE_ENV === 'production' ? [] : DEV_ORIGINS),
+]);
+
 app.use(cors({
-    origin: true,
+    origin(origin, callback) {
+        // No Origin header: curl, server-to-server, native apps.
+        if (!origin) return callback(null, true);
+        return callback(null, allowedOrigins.has(origin));
+    },
     credentials: true
 }));
+
+// CORS only hides the response; the request would still run. Refuse
+// cross-origin writes outright so a hostile page cannot use the session
+// cookies to place orders or change the catalogue.
+app.use((request, response, next) => {
+    if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
+        return next();
+    }
+
+    const origin = request.headers.origin;
+
+    if (!origin || allowedOrigins.has(origin)) {
+        return next();
+    }
+
+    return response.status(403).json({
+        message: 'Origin not allowed',
+        error: true,
+        success: false
+    });
+});
 
 app.use(express.json());
 app.use(cookieParser());
@@ -73,6 +125,25 @@ app.use('/api/assistant', assistantRouter);
 app.use('/api/site', settingsRouter);
 app.use('/api/newsletter', newsletterRouter);
 app.use('/api/blog', blogRouter);
+
+// Malformed JSON and rejected uploads should come back as JSON 400s, not an
+// HTML stack trace that leaks server paths.
+app.use((error, request, response, next) => {
+    if (response.headersSent) return next(error);
+
+    const status = error.statusCode
+        || (error.type === 'entity.parse.failed' ? 400 : 0)
+        || (error.code === 'LIMIT_FILE_SIZE' ? 400 : 0)
+        || 500;
+
+    if (status >= 500) console.error(error);
+
+    return response.status(status).json({
+        message: status >= 500 ? 'Something went wrong' : (error.message || 'Invalid request'),
+        error: true,
+        success: false
+    });
+});
 
 connectDB().then(() => {
     app.listen(PORT, () => {

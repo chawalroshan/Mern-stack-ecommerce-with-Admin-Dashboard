@@ -54,6 +54,7 @@ A `render.yaml` is already at the repo root. Render will detect it when you conn
 | `SECRET_KEY_ACCESS_TOKEN` | `<long random string>` |
 | `SECRET_KEY_REFRESH_TOKEN` | `<long random string>` |
 | `JSON_WEB_TOKEN_SECRET_KEY` | `<long random string>` |
+| `CORS_ORIGINS` | `https://mern-ecommerce-client.vercel.app,https://mern-ecommerce-admin.vercel.app` |
 | `cloudinary_Config_Cloud_Name` | your cloud name |
 | `cloudinary_Config_api_key` | your key |
 | `cloudinary_Config_api_secret` | your secret |
@@ -90,23 +91,27 @@ Admin credentials:
 
 ---
 
-## Step 3: Update CORS (Backend)
+## Step 3: CORS allowlist (Backend)
 
-Edit `server/index.js` so the backend accepts requests from your Vercel frontends:
+The API only answers cross-origin requests from first-party frontends. Two
+origins are built in, and `CORS_ORIGINS` adds yours (comma separated, no
+trailing slash):
 
-```javascript
-app.use(cors({
-    origin: [
-        'https://mern-ecommerce-client.vercel.app',
-        'https://mern-ecommerce-admin.vercel.app',
-        'http://localhost:5173',
-        'http://localhost:5174'
-    ],
-    credentials: true
-}));
+```
+CORS_ORIGINS=https://mern-ecommerce-client.vercel.app,https://mern-ecommerce-admin.vercel.app
 ```
 
-Commit and push this change.
+Built-in defaults (no env var needed):
+
+- `https://mern-ecommerce-client.vercel.app`
+- `https://mern-ecommerce-admin.vercel.app`
+
+Local dev origins (`http://localhost:5173`, `http://localhost:5174`) are only
+allowed when `NODE_ENV` is not `production`.
+
+**If you use a Vercel preview URL or a custom domain**, add it to
+`CORS_ORIGINS` on Render, otherwise the browser blocks it and the API returns
+`403 Origin not allowed` for any POST/PUT/DELETE from that origin.
 
 ---
 

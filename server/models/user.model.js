@@ -69,6 +69,10 @@ const userSchema = mongoose.Schema({
         type: Date,
         default: null
     },
+    otpAttempts: {
+        type: Number,
+        default: 0
+    },
     forgot_password_otp: {
         type: String,
         default: null

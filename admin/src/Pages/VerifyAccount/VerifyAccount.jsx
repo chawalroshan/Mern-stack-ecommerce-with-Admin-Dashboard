@@ -69,7 +69,11 @@ const VerifyAccount = () => {
             msg: res?.message || "OTP Verified Successfully!" 
           });
           if (!res?.error) {
-            // localStorage.removeItem('userEmail');
+            // resetPassword only accepts requests carrying the token issued
+            // after a correct OTP.
+            if (res?.resetToken) {
+              localStorage.setItem('resetToken', res.resetToken);
+            }
             navigate('/reset-password');
           }
         })
