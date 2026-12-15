@@ -2,6 +2,7 @@ import ProductModel from "../models/product.model.js";
 
 import { v2 as cloudinary } from 'cloudinary';
 import fs from 'fs';
+import { filterImageSources } from "../utils/imageSource.js";
 
 
 // Configuration
@@ -46,8 +47,9 @@ export async function uploadImages(request, response) {
 //create product
 export async function createproduct(request, response) {
   try {
-    // ✅ Get images from request body (uploaded via separate endpoint)
-    const images = request.body.images || [];
+    // ✅ Get images from request body (uploaded via separate endpoint, or a URL
+    // pasted in the admin panel). Only real image sources are kept.
+    const images = filterImageSources(request.body.images || []);
 
     const product = new ProductModel({
       name: request.body.name,
@@ -917,8 +919,9 @@ export async function updateProduct(request, response) {
         typeof request.body.images === "string"
           ? JSON.parse(request.body.images || "[]")
           : request.body.images;
-      if (Array.isArray(bodyImages) && bodyImages.length) {
-        product.images = bodyImages;
+      const validImages = filterImageSources(bodyImages || []);
+      if (validImages.length) {
+        product.images = validImages;
       }
     }
 

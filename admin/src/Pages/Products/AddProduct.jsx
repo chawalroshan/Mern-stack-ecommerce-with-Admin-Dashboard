@@ -595,7 +595,7 @@ const AddProduct = () => {
             <div className="mb-3 p-3 bg-blue-50 rounded-md">
               <p className="text-sm text-blue-700">
                 Uploaded Images: <strong>{formFields.images.length}</strong>
-                {formFields.images.length === 0 && ' - Please upload at least one image'}
+                {formFields.images.length === 0 && ' - Please upload a file or paste an image URL'}
               </p>
             </div>
 

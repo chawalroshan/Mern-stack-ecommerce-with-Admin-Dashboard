@@ -1,5 +1,6 @@
 import Slider from '../models/homeSlider.model.js';
 import { v2 as cloudinary } from 'cloudinary';
+import { isImageSource, normalizeImageSource } from '../utils/imageSource.js';
 
 // Cloudinary configuration (make sure this is set up in your app)
 cloudinary.config({ 
@@ -13,28 +14,32 @@ cloudinary.config({
 export const createSlider = async (req, res, next) => {
   try {
     const file = (req.file || (req.files && req.files[0]));
-    if (!file) {
+    const { title, link, status } = req.body;
+    // An image URL can be pasted in the admin panel instead of uploading a file.
+    const providedImage = normalizeImageSource(req.body.image);
+
+    if (!file && !isImageSource(providedImage)) {
       return res.status(400).json({ success: false, message: 'Image is required' });
     }
 
-    const { title, link, status } = req.body;
-
     // Upload image to Cloudinary
-    let imageUrl = '';
-    try {
-      const uploadResult = await cloudinary.uploader.upload(file.path, {
-        folder: 'home_sliders', // Optional: organize in folder
-        use_filename: true,
-        unique_filename: false,
-        overwrite: false
-      });
-      imageUrl = uploadResult.secure_url;
-    } catch (cloudinaryError) {
-      console.error('Cloudinary upload error:', cloudinaryError);
-      return res.status(500).json({ 
-        success: false, 
-        message: 'Failed to upload image to cloud storage' 
-      });
+    let imageUrl = providedImage;
+    if (file) {
+      try {
+        const uploadResult = await cloudinary.uploader.upload(file.path, {
+          folder: 'home_sliders', // Optional: organize in folder
+          use_filename: true,
+          unique_filename: false,
+          overwrite: false
+        });
+        imageUrl = uploadResult.secure_url;
+      } catch (cloudinaryError) {
+        console.error('Cloudinary upload error:', cloudinaryError);
+        return res.status(500).json({ 
+          success: false, 
+          message: 'Failed to upload image to cloud storage' 
+        });
+      }
     }
 
     const slider = new Slider({
@@ -124,6 +129,9 @@ export const updateSlider = async (req, res, next) => {
       }
 
       slider.image = newImageUrl;
+    } else if (isImageSource(normalizeImageSource(req.body.image))) {
+      // A pasted URL replaces the picture without touching Cloudinary.
+      slider.image = normalizeImageSource(req.body.image);
     }
 
     // Update other fields

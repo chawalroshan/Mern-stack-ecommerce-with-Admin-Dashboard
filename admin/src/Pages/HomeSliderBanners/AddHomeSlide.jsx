@@ -56,7 +56,7 @@ const AddHomeSlide = () => {
     e.preventDefault();
 
     if (!isEdit && !imageFile) {
-      context?.openAlertBox?.({ type: 'error', msg: 'Please upload an image' });
+      context?.openAlertBox?.({ type: 'error', msg: 'Please upload an image or paste an image URL' });
       return;
     }
 
@@ -65,7 +65,12 @@ const AddHomeSlide = () => {
 
       // Create FormData for file upload (image is optional when editing)
       const formData = new FormData();
-      if (imageFile instanceof File) formData.append('image', imageFile);
+      if (imageFile instanceof File) {
+        formData.append('image', imageFile);
+      } else if (typeof imageFile === 'string' && imageFile.trim()) {
+        // Picked from the "paste an image URL" field instead of a local file.
+        formData.append('image', imageFile.trim());
+      }
       formData.append('title', formFields.title);
       formData.append('link', formFields.link);
       formData.append('status', formFields.status);
@@ -158,7 +163,7 @@ const AddHomeSlide = () => {
 
             <div className="mb-3 p-3 bg-blue-50 rounded-md">
               <p className="text-sm text-blue-700">
-                {imageFile ? '✅ Image uploaded' : '⚠️ Please upload an image'}
+                {imageFile ? '✅ Image ready' : '⚠️ Please upload an image or paste an image URL'}
               </p>
             </div>
 

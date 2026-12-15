@@ -1,6 +1,7 @@
 import CategoryModel from "../models/category.model.js";
 import { v2 as cloudinary } from 'cloudinary';
 import fs from 'fs';
+import { filterImageSources } from "../utils/imageSource.js";
 
 // Configuration
 cloudinary.config({ 
@@ -89,7 +90,7 @@ export async function createCategory(request, response) {
 
         const category = new CategoryModel({
             name: name.trim(),
-            images: images || [],
+            images: filterImageSources(images || []),
             parentId: parentId || null,
             level,
             path,
@@ -449,7 +450,7 @@ export async function updatedCategory(request, response) {
         // If changing parent, recalculate level and path
         let updateData = {
             name: name?.trim(),
-            images: images || []
+            images: filterImageSources(images || [])
         };
 
         if (parentId) {
