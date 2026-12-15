@@ -2,10 +2,10 @@
 
 Deploy this MERN e-commerce project with:
 
-- **Backend API** â†’ Render (free tier)
-- **Storefront Frontend** â†’ Vercel (free tier)
-- **Admin Dashboard** â†’ Vercel (free tier)
-- **Database** â†’ MongoDB Atlas (free tier)
+- **Backend API** → Render (free tier)
+- **Storefront Frontend** → Vercel (free tier)
+- **Admin Dashboard** → Vercel (free tier)
+- **Database** → MongoDB Atlas (free tier)
 
 ---
 
@@ -14,8 +14,8 @@ Deploy this MERN e-commerce project with:
 | Project | Platform | Name |
 |---------|----------|------|
 | Backend API | Render | `mern-ecommerce-api` |
-| Storefront | Vercel | `mern-stack-ecommerce-nepmart` |
-| Admin Dashboard | Vercel | `mern-stack-ecommerce-admin-dashboar` |
+| Storefront | Vercel | `mern-ecommerce-client` |
+| Admin Dashboard | Vercel | `mern-ecommerce-admin` |
 
 ---
 
@@ -24,7 +24,7 @@ Deploy this MERN e-commerce project with:
 1. Push your code to GitHub.
 2. Create a free MongoDB Atlas cluster at [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas).
 3. Get your Atlas connection string (`MONGODB_URI`).
-4. Get Cloudinary credentials (image upload) â€” optional but needed for product images.
+4. Get Cloudinary credentials (image upload) — optional but needed for product images.
 
 ---
 
@@ -36,8 +36,8 @@ A `render.yaml` is already at the repo root. Render will detect it when you conn
 
 ### Option B: Manual setup in Render dashboard
 
-1. Go to [Render](https://render.com) â†’ **New â†’ Web Service**
-2. Connect GitHub â†’ select this repo
+1. Go to [Render](https://render.com) → **New → Web Service**
+2. Connect GitHub → select this repo
 3. Configure:
    - **Name:** `mern-ecommerce-api`
    - **Runtime:** Node
@@ -54,12 +54,12 @@ A `render.yaml` is already at the repo root. Render will detect it when you conn
 | `SECRET_KEY_ACCESS_TOKEN` | `<long random string>` |
 | `SECRET_KEY_REFRESH_TOKEN` | `<long random string>` |
 | `JSON_WEB_TOKEN_SECRET_KEY` | `<long random string>` |
-| `CORS_ORIGINS` | `https://mern-stack-ecommerce-nepmart.vercel.app,https://mern-stack-ecommerce-admin-dashboar.vercel.app` |
+| `CORS_ORIGINS` | `https://mern-ecommerce-client.vercel.app,https://mern-ecommerce-admin.vercel.app` |
 | `cloudinary_Config_Cloud_Name` | your cloud name |
 | `cloudinary_Config_api_key` | your key |
 | `cloudinary_Config_api_secret` | your secret |
-| `OPENAI_API_KEY` | optional â€” for AI assistant |
-| `GEMINI_API_KEY` | optional â€” for AI assistant |
+| `OPENAI_API_KEY` | optional — for AI assistant |
+| `GEMINI_API_KEY` | optional — for AI assistant |
 | `ADMIN_NAME` | `Roshan Chawal` |
 | `ADMIN_EMAIL` | `chawalroshan@gmail.com` |
 | `ADMIN_PASSWORD` | `roshan123` |
@@ -93,37 +93,25 @@ Admin credentials:
 
 ## Step 3: CORS allowlist (Backend)
 
-The API only answers cross-origin requests from first-party frontends. If the
-frontend's origin is not allowed, the API still returns `200` to `curl` (no
-`Origin` header) but sends **no** `Access-Control-Allow-Origin` header, so the
-browser throws away the response and every page looks empty. POST/PUT/DELETE
-from a foreign origin is rejected outright with `403 Origin not allowed`.
+The API only answers cross-origin requests from first-party frontends. Two
+origins are built in, and `CORS_ORIGINS` adds yours (comma separated, no
+trailing slash):
 
-Built-in, no configuration needed:
+```
+CORS_ORIGINS=https://mern-ecommerce-client.vercel.app,https://mern-ecommerce-admin.vercel.app
+```
 
-- `https://mern-stack-ecommerce-nepmart.vercel.app` (storefront)
-- `https://mern-stack-ecommerce-admin-dashboar.vercel.app` (admin)
+Built-in defaults (no env var needed):
 
-Any Vercel hostname starting with `mern-stack-ecommerce-` is also accepted
-(production aliases, renamed projects and `*-git-main-*` preview deployments
-all match), so a new deployment of this repo does not need a Render change.
+- `https://mern-ecommerce-client.vercel.app`
+- `https://mern-ecommerce-admin.vercel.app`
 
 Local dev origins (`http://localhost:5173`, `http://localhost:5174`) are only
 allowed when `NODE_ENV` is not `production`.
 
-**Custom domain?** Add it on Render, comma separated, no trailing slash:
-
-```
-CORS_ORIGINS=https://nepmart.com,https://www.nepmart.com
-```
-
-A quick way to test from any machine — the last two lines must be non-null and
-not `403`:
-
-```bash
-curl -i -H "Origin: https://your-frontend.example" \
-  https://mern-ecommerce-api-fjbs.onrender.com/api/product/getAllProducts
-```
+**If you use a Vercel preview URL or a custom domain**, add it to
+`CORS_ORIGINS` on Render, otherwise the browser blocks it and the API returns
+`403 Origin not allowed` for any POST/PUT/DELETE from that origin.
 
 ---
 
@@ -157,7 +145,7 @@ Add a `vercel.json` in each folder (already present or create them):
 
 ### Project A: Storefront (`client`)
 
-1. Go to [Vercel](https://vercel.com) â†’ **Add New â†’ Project**
+1. Go to [Vercel](https://vercel.com) → **Add New → Project**
 2. Import this GitHub repo
 3. **Framework Preset:** Vite
 4. **Root Directory:** `client`
@@ -165,12 +153,12 @@ Add a `vercel.json` in each folder (already present or create them):
 6. **Output Directory:** `dist`
 7. **Environment Variables:**
    - `VITE_API_URL` = `https://mern-ecommerce-api.onrender.com`
-8. **Project Name:** `mern-stack-ecommerce-nepmart`
-9. Deploy â†’ Live at: `https://mern-stack-ecommerce-nepmart.vercel.app`
+8. **Project Name:** `mern-ecommerce-client`
+9. Deploy → Live at: `https://mern-ecommerce-client.vercel.app`
 
 ### Project B: Admin Dashboard (`admin`)
 
-1. Go to [Vercel](https://vercel.com) â†’ **Add New â†’ Project**
+1. Go to [Vercel](https://vercel.com) → **Add New → Project**
 2. Import this GitHub repo
 3. **Framework Preset:** Vite
 4. **Root Directory:** `admin`
@@ -178,8 +166,8 @@ Add a `vercel.json` in each folder (already present or create them):
 6. **Output Directory:** `dist`
 7. **Environment Variables:**
    - `VITE_API_URL` = `https://mern-ecommerce-api.onrender.com`
-8. **Project Name:** `mern-stack-ecommerce-admin-dashboar`
-9. Deploy â†’ Live at: `https://mern-stack-ecommerce-admin-dashboar.vercel.app`
+8. **Project Name:** `mern-ecommerce-admin`
+9. Deploy → Live at: `https://mern-ecommerce-admin.vercel.app`
 
 ---
 
@@ -191,7 +179,7 @@ After the backend is live, seed the database:
 # Run locally against your production Atlas DB
 ADMIN_NAME="Roshan Chawal" ADMIN_EMAIL=chawalroshan@gmail.com ADMIN_PASSWORD=roshan123 npm run seed:admin --prefix server
 
-# Or use Render dashboard â†’ your service â†’ Shell, then run:
+# Or use Render dashboard → your service → Shell, then run:
 npm run seed:admin
 ```
 
@@ -199,7 +187,7 @@ This creates:
 - **Main admin**: `chawalroshan@gmail.com` / `roshan123`
 - **Test admin** (temporary, 5-hour expiry): `testadmin@gmail.com` / `testAdmin123`
 - **5 blog posts** seeded automatically
-- **3 home sliders** seeded automatically (Big Saving Days Sale, New Arrivals, Free Delivery) so the home banner works and shows up in Admin â†’ Home Slides
+- **3 home sliders** seeded automatically (Big Saving Days Sale, New Arrivals, Free Delivery) so the home banner works and shows up in Admin → Home Slides
 - **8 categories + 19 demo products** seeded automatically, so no section of the storefront is empty
 
 ### Catalogue only
@@ -222,8 +210,8 @@ duplicating them.
 
 Both projects need redeploy to pick up the blog pages:
 
-- **Storefront:** `https://mern-stack-ecommerce-nepmart.vercel.app` â†’ **Redeploy**
-- **Admin:** `https://mern-stack-ecommerce-admin-dashboar.vercel.app` â†’ **Redeploy**
+- **Storefront:** `https://mern-ecommerce-client.vercel.app` → **Redeploy**
+- **Admin:** `https://mern-ecommerce-admin.vercel.app` → **Redeploy**
 
 Make sure `VITE_API_URL` is set to your Render backend URL in both projects' Environment Variables.
 
@@ -233,8 +221,8 @@ Make sure `VITE_API_URL` is set to your Render backend URL in both projects' Env
 
 | Service | URL |
 |---------|-----|
-| Storefront | `https://mern-stack-ecommerce-nepmart.vercel.app` |
-| Admin Panel | `https://mern-stack-ecommerce-admin-dashboar.vercel.app` |
+| Storefront | `https://mern-ecommerce-client.vercel.app` |
+| Admin Panel | `https://mern-ecommerce-admin.vercel.app` |
 | API | `https://mern-ecommerce-api-fjbs.onrender.com` |
 
 ---
@@ -243,8 +231,8 @@ Make sure `VITE_API_URL` is set to your Render backend URL in both projects' Env
 
 | Link | What to check |
 |------|---------------|
-| `https://mern-stack-ecommerce-nepmart.vercel.app` | Storefront loads, blog section shows live posts, search works |
-| `https://mern-stack-ecommerce-admin-dashboar.vercel.app` | Login with `chawalroshan@gmail.com` / `roshan123`, go to Blog Posts, create/edit blog |
+| `https://mern-ecommerce-client.vercel.app` | Storefront loads, blog section shows live posts, search works |
+| `https://mern-ecommerce-admin.vercel.app` | Login with `chawalroshan@gmail.com` / `roshan123`, go to Blog Posts, create/edit blog |
 | `https://mern-ecommerce-api-fjbs.onrender.com` | Returns `{"message":"server is running 10000"}` |
 | `https://mern-ecommerce-api-fjbs.onrender.com/api/blog` | Returns list of 5 seeded blog posts |
 | `https://mern-ecommerce-api-fjbs.onrender.com/api/sliders/active` | Returns the 3 seeded home sliders |
@@ -256,7 +244,7 @@ Make sure `VITE_API_URL` is set to your Render backend URL in both projects' Env
 
 - **Never commit `.env` files to GitHub.** They are already in `.gitignore`.
 - Add real secrets only in the Render/Vercel dashboard environment variables.
-- The default admin password (`roshan123`) is for portfolio/demo use only â€” change it before showing publicly.
+- The default admin password (`roshan123`) is for portfolio/demo use only — change it before showing publicly.
 
 ---
 

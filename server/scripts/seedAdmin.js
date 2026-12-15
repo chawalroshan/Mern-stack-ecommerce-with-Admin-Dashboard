@@ -13,6 +13,7 @@ import UserModel from "../models/user.model.js";
 import BlogModel from "../models/blog.model.js";
 import HomeSliderModel from "../models/homeSlider.model.js";
 import { seedCatalog } from "./seedCatalog.js";
+import { seedOrders } from "./seedOrders.js";
 
 dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
 
@@ -146,6 +147,9 @@ for (const sliderData of sampleSliders) {
 
 // --- Seed categories + demo products (the storefront is empty without these) ---
 await seedCatalog();
+
+// --- Keep demo order totals in line with the catalogue prices ---
+await seedOrders();
 
 await mongoose.disconnect();
 console.log("✅ Seeding complete.");

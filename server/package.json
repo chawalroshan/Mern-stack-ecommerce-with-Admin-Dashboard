@@ -8,7 +8,8 @@
     "dev": "nodemon index.js",
     "build": "echo \"Backend build complete (no compilation needed)\"",
     "seed:admin": "node scripts/seedAdmin.js",
-    "seed:catalog": "node scripts/seedCatalog.js"
+    "seed:catalog": "node scripts/seedCatalog.js",
+    "seed:orders": "node scripts/seedOrders.js"
   },
   "keywords": [],
   "author": "",
