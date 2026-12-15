@@ -673,24 +673,19 @@ export async function getAllProductsCount(request, response) {
   try {
     const productsCount = await ProductModel.countDocuments();
 
-    if (!productsCount) {
-      return response.status(500).json({
-        error: true,
-        success: false,
-      });
-    }
-
+    // An empty catalogue is a valid state (fresh install, portfolio demo),
+    // not a server error. Returning 500 here made the dashboard look broken.
     return response.status(200).json({
       error: false,
       success: true,
-      productsCount: productsCount
+      productsCount: productsCount || 0
     });
 
   } catch (error) {
     return response.status(500).json({
       message: error.message || error,
       error: true,
-      success: false,
+      success: false
     });
   }
 }
