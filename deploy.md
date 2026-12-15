@@ -188,6 +188,21 @@ This creates:
 - **Test admin** (temporary, 5-hour expiry): `testadmin@gmail.com` / `testAdmin123`
 - **5 blog posts** seeded automatically
 - **3 home sliders** seeded automatically (Big Saving Days Sale, New Arrivals, Free Delivery) so the home banner works and shows up in Admin → Home Slides
+- **8 categories + 19 demo products** seeded automatically, so no section of the storefront is empty
+
+### Catalogue only
+
+`seed:admin` seeds the catalogue too. To refresh just that part:
+
+```bash
+npm run seed:catalog --prefix server
+```
+
+The catalogue seed is idempotent and is the **single source of truth** for demo
+data. Products are matched by name: an existing row keeps its `_id` and its
+uploaded photos, and only the commercial fields (price, stock, rating, featured,
+discount) are corrected. Re-running it repairs hand-edited records instead of
+duplicating them.
 
 ---
 
@@ -221,6 +236,7 @@ Make sure `VITE_API_URL` is set to your Render backend URL in both projects' Env
 | `https://mern-ecommerce-api-fjbs.onrender.com` | Returns `{"message":"server is running 10000"}` |
 | `https://mern-ecommerce-api-fjbs.onrender.com/api/blog` | Returns list of 5 seeded blog posts |
 | `https://mern-ecommerce-api-fjbs.onrender.com/api/sliders/active` | Returns the 3 seeded home sliders |
+| `https://mern-ecommerce-api-fjbs.onrender.com/api/product/getAllProducts` | Returns the seeded catalogue (`totalPosts` should be non-zero) |
 
 ---
 

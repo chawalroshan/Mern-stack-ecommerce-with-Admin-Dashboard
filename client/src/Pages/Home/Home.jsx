@@ -28,7 +28,9 @@ const Home = () => {
   };
 
   // Get statistics for display
-  const totalProducts = context.products?.length || 0;
+  // `products` is only the first page, so the catalogue size comes from the API
+  // total; falling back to the page length keeps the label sane if it is absent.
+  const totalProducts = context.productsTotal ?? context.products?.length ?? 0;
   const featuredProducts = context.featuredProducts?.length || 0;
 
   const hero = context.siteSettings?.hero;

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useProductRecommendations } from '../../hooks/useRecommendations';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, Typography, Grid, Box, Chip, Rating } from '@mui/material';
@@ -33,7 +33,7 @@ const ProductRecommendations = ({ productId, currentProduct }) => {
                     
                     <Grid container spacing={3}>
                         {similarProducts.slice(0, 4).map((product) => (
-                            <Grid item xs={12} sm={6} md={3} key={product._id}>
+                            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={product._id}>
                                 <Link to={`/product/${product._id}`}>
                                     <Card className="h-full hover:shadow-lg transition-shadow duration-300">
                                         <div className="relative">
@@ -107,7 +107,7 @@ const ProductRecommendations = ({ productId, currentProduct }) => {
 
                         <Grid container spacing={3}>
                             {frequentlyBought.slice(0, 3).map((product, index) => (
-                                <Grid item xs={12} md={4} key={product._id}>
+                                <Grid size={{ xs: 12, md: 4 }} key={product._id}>
                                     <Card className="h-full hover:shadow-lg transition-shadow duration-300">
                                         <div className="relative">
                                             <img 

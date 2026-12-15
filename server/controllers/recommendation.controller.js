@@ -70,10 +70,12 @@ const getContentBasedRecommendations = async (productIds, userId, limit = 10) =>
             return await getPopularProducts(limit);
         }
 
-        // Get all products except those user already interacted with
+        // Get all products except those user already interacted with.
+        // The schema has no `status`/`stock` fields — filtering on them matched
+        // nothing, which is why the recommendation shelf was always empty.
         const allProducts = await ProductModel.find({
             _id: { $nin: productIds },
-            status: 'active'
+            countInStock: { $gt: 0 }
         }).select('name tags category price images rating stock');
 
         // Calculate similarity scores
@@ -120,7 +122,8 @@ export const getRecommendations = async (req, res) => {
 
         // Get user's recent interactions
         const interactions = await getUserInteractionHistory(userId, 20);
-        const productIds = [...new Set(interactions.map(i => i.productId._id))];
+        // A product deleted since the interaction leaves a null populate result.
+        const productIds = [...new Set(interactions.map(i => i.productId?._id).filter(Boolean))];
 
         let recommendations = [];
 
@@ -162,10 +165,10 @@ export const getRecommendations = async (req, res) => {
 // Get popular products (fallback)
 const getPopularProducts = async (limit = 10) => {
     try {
-        return await ProductModel.find({ status: 'active', stock: { $gt: 0 } })
-            .sort({ rating: -1, salesCount: -1 })
+        return await ProductModel.find({ countInStock: { $gt: 0 } })
+            .sort({ rating: -1, createdAt: -1 })
             .limit(limit)
-            .select('name price images rating category tags')
+            .select('name price images rating category tags countInStock')
             .lean();
     } catch (error) {
         console.error('Error fetching popular products:', error);
@@ -213,10 +216,10 @@ const getCollaborativeRecommendations = async (userId, limit = 10) => {
 
         return await ProductModel.find({
             _id: { $in: uniqueProductIds },
-            status: 'active'
+            countInStock: { $gt: 0 }
         })
         .limit(limit)
-        .select('name price images rating category')
+        .select('name price images rating category countInStock')
         .lean();
 
     } catch (error) {

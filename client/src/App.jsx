@@ -50,6 +50,7 @@ function App() {
 
   // New states for products and cart
   const [products, setProducts] = useState([]);
+  const [productsTotal, setProductsTotal] = useState(0);
   const [cart, setCart] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -350,6 +351,9 @@ function App() {
       const response = await fetchDataFromApi('/api/product/getAllProducts', params);
       if (response.success) {
         setProducts(response.products || []);
+        // The list is paginated, so its length is not the catalogue size.
+        // Home shows "Showing N products" and needs the real total.
+        setProductsTotal(response.totalPosts ?? (response.products || []).length);
       }
     } catch (error) {
       console.error('Error fetching products:', error);
@@ -966,6 +970,7 @@ function App() {
 
     // New cart and product values
     products,
+    productsTotal,
     featuredProducts,
     cart,
     loading,

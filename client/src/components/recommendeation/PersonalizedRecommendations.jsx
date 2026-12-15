@@ -1,11 +1,21 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useRecommendations } from '../../hooks/useRecommendations';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, Typography, Grid, Box, Chip, Button } from '@mui/material';
 import { TrendingUp, LocalFireDepartment, History, Star } from '@mui/icons-material';
+import { MyContext } from '../../App';
 
 const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) => {
+    const context = useContext(MyContext);
     const { recommendations, loading, error, refetch } = useRecommendations(userId);
+
+    // A logged-out visitor (and a shopper with no history yet) has nothing to
+    // personalise from, so the shelf falls back to the store's top products
+    // instead of showing an empty state on the home page.
+    const popular = context?.products || [];
+    const isFallback = recommendations.length === 0;
+    const items = isFallback ? popular.slice(0, 8) : recommendations;
+    const heading = isFallback ? 'Popular Right Now' : title;
 
     useEffect(() => {
         // Track page view for recommendations
@@ -39,7 +49,7 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
         );
     }
 
-    if (recommendations.length === 0) {
+    if (items.length === 0) {
         return (
             <Box className="text-center py-8">
                 <LocalFireDepartment className="text-4xl text-gray-400 mb-4 mx-auto" />
@@ -59,36 +69,38 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <Typography variant="h4" className="font-bold text-gray-800 mb-2">
-                        {title}
+                        {heading}
                     </Typography>
                     <div className="flex items-center space-x-4">
                         <Chip 
                             icon={<TrendingUp />}
-                            label="Personalized"
+                            label={isFallback ? 'Top rated' : 'Personalized'}
                             color="primary"
                             size="small"
                         />
                         <Chip 
                             icon={<History />}
-                            label="Based on your activity"
+                            label={isFallback ? 'Across the store' : 'Based on your activity'}
                             variant="outlined"
                             size="small"
                         />
                     </div>
                 </div>
-                <Button 
-                    variant="outlined" 
-                    onClick={refetch}
-                    startIcon={<Star />}
-                >
-                    Refresh
-                </Button>
+                {!isFallback && (
+                    <Button 
+                        variant="outlined" 
+                        onClick={refetch}
+                        startIcon={<Star />}
+                    >
+                        Refresh
+                    </Button>
+                )}
             </div>
 
             {/* Recommendation Cards */}
             <Grid container spacing={3}>
-                {recommendations.slice(0, 8).map((product, index) => (
-                    <Grid item xs={12} sm={6} md={3} key={product._id}>
+                {items.slice(0, 8).map((product, index) => (
+                    <Grid size={{ xs: 12, sm: 6, md: 3 }} key={product._id}>
                         <Link to={`/product/${product._id}`}>
                             <Card className="h-full group hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
                                 {/* Badge for top recommendations */}
@@ -168,9 +180,9 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
 
                                     {/* Stock Status */}
                                     <div className="mt-2">
-                                        {product.stock > 0 ? (
+                                        {(product.countInStock ?? 0) > 0 ? (
                                             <Typography variant="caption" color="success.main">
-                                                ✓ In Stock ({product.stock} available)
+                                                ✓ In Stock ({product.countInStock} available)
                                             </Typography>
                                         ) : (
                                             <Typography variant="caption" color="error">
@@ -188,10 +200,10 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
             {/* View All Link */}
             <div className="text-center mt-8">
                 <Link 
-                    to="/recommendations" 
+                    to="/productListing" 
                     className="inline-flex items-center text-primary hover:underline font-medium"
                 >
-                    View All Recommendations
+                    Browse all products
                     <TrendingUp className="ml-2" />
                 </Link>
             </div>

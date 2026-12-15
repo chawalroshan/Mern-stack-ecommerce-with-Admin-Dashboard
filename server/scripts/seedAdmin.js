@@ -12,6 +12,7 @@ import bcryptjs from "bcryptjs";
 import UserModel from "../models/user.model.js";
 import BlogModel from "../models/blog.model.js";
 import HomeSliderModel from "../models/homeSlider.model.js";
+import { seedCatalog } from "./seedCatalog.js";
 
 dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
 
@@ -142,6 +143,9 @@ for (const sliderData of sampleSliders) {
         console.log(`Slider already exists: ${sliderData.title} (${sliderData.image})`);
     }
 }
+
+// --- Seed categories + demo products (the storefront is empty without these) ---
+await seedCatalog();
 
 await mongoose.disconnect();
 console.log("✅ Seeding complete.");
