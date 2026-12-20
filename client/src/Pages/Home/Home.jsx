@@ -244,28 +244,28 @@ const Home = () => {
                 <FiBox className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">{totalProducts}+</h4>
-              <p className="text-primary/90 text-sm mt-2 font-medium">Total Products</p>
+              <p className="text-white/85 text-sm mt-2 font-medium">Total Products</p>
             </div>
             <div className="text-center group">
               <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-white group-hover:text-primary transition-colors">
                 <FiStar className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">{featuredProducts}</h4>
-              <p className="text-primary/90 text-sm mt-2 font-medium">Featured Items</p>
+              <p className="text-white/85 text-sm mt-2 font-medium">Featured Items</p>
             </div>
             <div className="text-center group">
               <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-white group-hover:text-primary transition-colors">
                 <FiHeadphones className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">24/7</h4>
-              <p className="text-primary/90 text-sm mt-2 font-medium">Customer Support</p>
+              <p className="text-white/85 text-sm mt-2 font-medium">Customer Support</p>
             </div>
             <div className="text-center group">
               <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-white group-hover:text-primary transition-colors">
                 <FiShield className="text-[18px]" />
               </div>
               <h4 className="text-[32px] font-bold">100%</h4>
-              <p className="text-primary/90 text-sm mt-2 font-medium">Quality Guaranteed</p>
+              <p className="text-white/85 text-sm mt-2 font-medium">Quality Guaranteed</p>
             </div>
           </div>
         </div>
