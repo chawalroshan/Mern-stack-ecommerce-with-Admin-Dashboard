@@ -8,6 +8,8 @@ import Footer from './components/Footer/Footer'
 import Login from './Pages/Login/Login'
 import Register from './Pages/Register/Register'
 import ProductDetails from './Pages/ProductDetails/ProductDetails'
+import CategoryPage from './Pages/CategoryPage/CategoryPage'
+import NotFound from './Pages/NotFound/NotFound'
 import { Button } from '@mui/material'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -1011,6 +1013,7 @@ function App() {
           <Header />
           <Routes>
             <Route path='/' element={<Home />} />
+            <Route path='/category/:slug' element={<CategoryPage />} />
             <Route path='/products' element={<Navigate to='/productListing' replace />} />
             <Route path='/productListing' element={<ProductListing />} />
             <Route path='/product/:id' element={<ProductDetails />} />
@@ -1028,6 +1031,7 @@ function App() {
             <Route path='/address' element={<Address />} />
             <Route path='/blog' element={<BlogListing />} />
             <Route path='/blog/:slug' element={<BlogDetail />} />
+            <Route path='*' element={<NotFound />} />
           </Routes>
           <Footer />
           <AIAssistant />

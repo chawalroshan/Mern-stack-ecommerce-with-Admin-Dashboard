@@ -67,7 +67,8 @@ const Navigation = () => {
 
   // Format category name for URL
   const formatCategoryUrl = (name) => {
-    return `/productListing?category=${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`;
+    const slug = name.toLowerCase().replace(/\s+/g, '-');
+    return `/category/${slug}`;
   };
 
   if (loading) {

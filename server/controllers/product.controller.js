@@ -194,7 +194,16 @@ export async function getAllProducts(request, response) {
       filter.$or = [{ name: regex }, { brand: regex }, { catName: regex }, { subCat: regex }, { description: regex }];
     }
     if (request.query.catId) {
-      filter.$or ? filter.$and = [{ $or: filter.$or }, { $or: [{ category: request.query.catId }, { catId: request.query.catId }] }] : filter.$or = [{ category: request.query.catId }, { catId: request.query.catId }];
+      // catId may be a Mongo _id or a category name slug (e.g. "groceries").
+      // Match either the ObjectId fields or the catName string case-insensitively.
+      const catIdVal = request.query.catId;
+      const isObjectId = /^[0-9a-fA-F]{24}$/.test(catIdVal);
+      const catConditions = isObjectId
+        ? [{ category: catIdVal }, { catId: catIdVal }]
+        : [{ catName: new RegExp('^' + catIdVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }];
+      filter.$or
+        ? filter.$and = [{ $or: filter.$or }, { $or: catConditions }]
+        : filter.$or = catConditions;
     }
     const minPrice = parseFloat(request.query.minPrice);
     const maxPrice = parseFloat(request.query.maxPrice);
@@ -310,23 +319,30 @@ export async function getAllProductsByCatName(request, response) {
     const page = parseInt(request.query.page) || 1;
     const perPage = parseInt(request.query.perPage);
 
+    // Match category name case-insensitively so URL slugs like "groceries"
+    // find products with catName "Groceries".
+    const catNameRegex = new RegExp('^' + String(request.query.catname || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+
     const products = await ProductModel.find({
-      catId: request.query.catname
+      catName: catNameRegex
     }).populate('category')
       .skip((page - 1) * perPage)
       .limit(perPage)
       .exec();
 
     const totalPosts = await ProductModel.countDocuments({
-      catId: request.query.catname
+      catName: catNameRegex
     });
     const totalPages = Math.ceil(totalPosts / perPage);
 
-    if (!products) {
-      return response.status(500).json({
-        message: 'product not found',
-        error: true,
-        success: false
+    if (!products || products.length === 0) {
+      return response.status(200).json({
+        message: 'No products found in this category',
+        error: false,
+        success: true,
+        products: [],
+        totalPages: 0,
+        page: page,
       });
     }
 
@@ -409,23 +425,30 @@ export async function getAllProductSubByCatName(request, response) {
     const page = parseInt(request.query.page) || 1;
     const perPage = parseInt(request.query.perPage);
 
+    // Match subcategory name case-insensitively so URL slugs like "backpacks"
+    // find products with subCat "Backpacks".
+    const subCatRegex = new RegExp('^' + String(request.query.subCat || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+
     const products = await ProductModel.find({
-      subCat: request.query.subCat
+      subCat: subCatRegex
     }).populate('category')
       .skip((page - 1) * perPage)
       .limit(perPage)
       .exec();
 
     const totalPosts = await ProductModel.countDocuments({
-      subCat: request.query.subCat
+      subCat: subCatRegex
     });
     const totalPages = Math.ceil(totalPosts / perPage);
 
-    if (!products) {
-      return response.status(500).json({
-        message: 'product not found',
-        error: true,
-        success: false
+    if (!products || products.length === 0) {
+      return response.status(200).json({
+        message: 'No products found in this subcategory',
+        error: false,
+        success: true,
+        products: [],
+        totalPages: 0,
+        page: page,
       });
     }
 
@@ -504,8 +527,11 @@ export async function getAllProductsByThirdCatName(request, response) {
     const page = parseInt(request.query.page) || 1;
     const perPage = parseInt(request.query.perPage);
 
+    // Match third category name case-insensitively.
+    const thirdCatRegex = new RegExp('^' + String(request.query.thirdCat || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+
     const products = await ProductModel.find({
-      thirdCat: request.query.thirdCat, // 👈 use thirdCat here
+      thirdCat: thirdCatRegex,
     })
       .populate('category')
       .skip((page - 1) * perPage)
@@ -513,15 +539,18 @@ export async function getAllProductsByThirdCatName(request, response) {
       .exec();
 
     const totalPosts = await ProductModel.countDocuments({
-      thirdCat: request.query.thirdCat,
+      thirdCat: thirdCatRegex,
     });
     const totalPages = Math.ceil(totalPosts / perPage);
 
-    if (!products) {
-      return response.status(500).json({
-        message: 'Product not found',
-        error: true,
-        success: false,
+    if (!products || products.length === 0) {
+      return response.status(200).json({
+        message: 'No products found in this category',
+        error: false,
+        success: true,
+        products,
+        totalPages: 0,
+        page,
       });
     }
 
