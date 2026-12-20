@@ -53,7 +53,7 @@ const CategoryCollapse = ({ categories = [], subCategories = [], level = 0 }) =>
     // Format URL for category
     const formatCategoryUrl = (categoryItem, type = 'category') => {
         const name = categoryItem.name || categoryItem;
-        return `/products?${type}=${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`;
+        return `/productListing?${type}=${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`;
     };
 
     // Calculate padding based on level

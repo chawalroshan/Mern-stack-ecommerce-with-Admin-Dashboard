@@ -67,7 +67,7 @@ const Navigation = () => {
 
   // Format category name for URL
   const formatCategoryUrl = (name) => {
-    return `/products?category=${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`;
+    return `/productListing?category=${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`;
   };
 
   if (loading) {
@@ -127,7 +127,7 @@ const Navigation = () => {
                             return (
                               <li key={subCategory._id} className='list-none w-full relative group/men'>
                                 <Link 
-                                  to={`/products?subcategory=${encodeURIComponent(subCategory.name.toLowerCase().replace(/\s+/g, '-'))}`} 
+                                  to={`/productListing?subcategory=${encodeURIComponent(subCategory.name.toLowerCase().replace(/\s+/g, '-'))}`} 
                                   className='w-full block'
                                 >
                                   <Button className='!text-[rgba(0,0,0,0.8)] w-full !text-left !justify-start !rounded-none !py-3 !px-4 hover:!bg-gray-100 !normal-case'>
@@ -142,7 +142,7 @@ const Navigation = () => {
                                       {thirdLevelCategories.map((thirdCategory) => (
                                         <li key={thirdCategory._id} className='list-none w-full'>
                                           <Link 
-                                            to={`/products?thirdcategory=${encodeURIComponent(thirdCategory.name.toLowerCase().replace(/\s+/g, '-'))}`} 
+                                            to={`/productListing?thirdcategory=${encodeURIComponent(thirdCategory.name.toLowerCase().replace(/\s+/g, '-'))}`} 
                                             className='w-full block'
                                           >
                                             <Button className='!text-[rgba(0,0,0,0.8)] w-full !text-left !justify-start !rounded-none !py-2 !px-4 hover:!bg-gray-100 !normal-case'>

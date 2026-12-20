@@ -309,18 +309,6 @@ export async function getAllProductsByCatName(request, response) {
 
     const page = parseInt(request.query.page) || 1;
     const perPage = parseInt(request.query.perPage);
-    const totoalPosts = await ProductModel.countDocuments();
-    const totalPages = Math.ceil(totoalPosts / perPage);
-
-    if (page > totalPages) {
-      return response.status(404).json(
-        {
-          message: 'Page not found',
-          sucess: false,
-          error: true
-        })
-    }
-
 
     const products = await ProductModel.find({
       catId: request.query.catname
@@ -328,6 +316,11 @@ export async function getAllProductsByCatName(request, response) {
       .skip((page - 1) * perPage)
       .limit(perPage)
       .exec();
+
+    const totalPosts = await ProductModel.countDocuments({
+      catId: request.query.catname
+    });
+    const totalPages = Math.ceil(totalPosts / perPage);
 
     if (!products) {
       return response.status(500).json({
@@ -415,18 +408,6 @@ export async function getAllProductSubByCatName(request, response) {
 
     const page = parseInt(request.query.page) || 1;
     const perPage = parseInt(request.query.perPage);
-    const totoalPosts = await ProductModel.countDocuments();
-    const totalPages = Math.ceil(totoalPosts / perPage);
-
-    if (page > totalPages) {
-      return response.status(404).json(
-        {
-          message: 'Page not found',
-          sucess: false,
-          error: true
-        })
-    }
-
 
     const products = await ProductModel.find({
       subCat: request.query.subCat
@@ -434,6 +415,11 @@ export async function getAllProductSubByCatName(request, response) {
       .skip((page - 1) * perPage)
       .limit(perPage)
       .exec();
+
+    const totalPosts = await ProductModel.countDocuments({
+      subCat: request.query.subCat
+    });
+    const totalPages = Math.ceil(totalPosts / perPage);
 
     if (!products) {
       return response.status(500).json({
@@ -517,16 +503,6 @@ export async function getAllProductsByThirdCatName(request, response) {
   try {
     const page = parseInt(request.query.page) || 1;
     const perPage = parseInt(request.query.perPage);
-    const totalPosts = await ProductModel.countDocuments();
-    const totalPages = Math.ceil(totalPosts / perPage);
-
-    if (page > totalPages) {
-      return response.status(404).json({
-        message: 'Page not found',
-        success: false,
-        error: true,
-      });
-    }
 
     const products = await ProductModel.find({
       thirdCat: request.query.thirdCat, // 👈 use thirdCat here
@@ -535,6 +511,11 @@ export async function getAllProductsByThirdCatName(request, response) {
       .skip((page - 1) * perPage)
       .limit(perPage)
       .exec();
+
+    const totalPosts = await ProductModel.countDocuments({
+      thirdCat: request.query.thirdCat,
+    });
+    const totalPages = Math.ceil(totalPosts / perPage);
 
     if (!products) {
       return response.status(500).json({

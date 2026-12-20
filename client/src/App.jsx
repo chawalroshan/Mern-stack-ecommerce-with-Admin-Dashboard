@@ -1,5 +1,5 @@
 import React, { createContext, useEffect, useState, useCallback } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import './App.css'
 import Header from './components/Header/Header'
 import Home from './Pages/Home/Home'
@@ -1011,6 +1011,7 @@ function App() {
           <Header />
           <Routes>
             <Route path='/' element={<Home />} />
+            <Route path='/products' element={<Navigate to='/productListing' replace />} />
             <Route path='/productListing' element={<ProductListing />} />
             <Route path='/product/:id' element={<ProductDetails />} />
             <Route path='/login' element={<Login />} />

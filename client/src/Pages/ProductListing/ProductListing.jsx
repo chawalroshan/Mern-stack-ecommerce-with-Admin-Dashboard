@@ -24,6 +24,8 @@ const ProductListing = () => {
   const [sortBy, setSortBy] = useState('relevance');
   const [filters, setFilters] = useState({
     category: '',
+    subcategory: '',
+    thirdcategory: '',
     minPrice: '',
     maxPrice: '',
     rating: '',
@@ -43,6 +45,8 @@ const ProductListing = () => {
     const searchParams = new URLSearchParams(location.search);
     const searchQuery = searchParams.get('search') || '';
     const categoryQuery = searchParams.get('category') || '';
+    const subcategoryQuery = searchParams.get('subcategory') || '';
+    const thirdcategoryQuery = searchParams.get('thirdcategory') || '';
     const minPriceQuery = searchParams.get('minPrice') || '';
     const maxPriceQuery = searchParams.get('maxPrice') || '';
     const ratingQuery = searchParams.get('rating') || '';
@@ -52,6 +56,8 @@ const ProductListing = () => {
       ...prev,
       search: searchQuery,
       category: categoryQuery,
+      subcategory: subcategoryQuery,
+      thirdcategory: thirdcategoryQuery,
       minPrice: minPriceQuery,
       maxPrice: maxPriceQuery,
       rating: ratingQuery
@@ -95,7 +101,7 @@ const ProductListing = () => {
         params.search = filters.search;
       }
 
-      // Add category filter if exists
+      // Add category filter if exists (catId for getAllProducts endpoint)
       if (filters.category) {
         params.catId = filters.category; // Use catId for category filtering
       }
@@ -108,7 +114,7 @@ const ProductListing = () => {
         params.maxPrice = filters.maxPrice;
       }
 
-      // Add rating filter if exists
+      // Add rating filter if exist
       if (filters.rating) {
         params.rating = filters.rating;
       }
@@ -136,9 +142,21 @@ const ProductListing = () => {
 
       console.log('Fetching products with params:', params);
       
-      // Call the correct API endpoint with proper parameters
+      // Call the correct API endpoint based on filter type
       let response;
-      if (filters.search || filters.category) {
+      if (filters.subcategory) {
+        // Filter by subcategory name
+        response = await fetchDataFromApi('/api/product/getAllProductSubByCatName', {
+          ...params,
+          subCat: filters.subcategory,
+        });
+      } else if (filters.thirdcategory) {
+        // Filter by third-level category name
+        response = await fetchDataFromApi('/api/product/getAllProductsByThirdCatName', {
+          ...params,
+          thirdCat: filters.thirdcategory,
+        });
+      } else if (filters.search || filters.category) {
         // getAllProducts now applies search + catId + price/rating/sort server-side,
         // so combined search+category filters work (the ByCatId endpoint ignored search).
         response = await fetchDataFromApi('/api/product/getAllProducts', params);
@@ -236,6 +254,8 @@ const ProductListing = () => {
     
     if (updatedFilters.search) searchParams.set('search', updatedFilters.search);
     if (updatedFilters.category) searchParams.set('category', updatedFilters.category);
+    if (updatedFilters.subcategory) searchParams.set('subcategory', updatedFilters.subcategory);
+    if (updatedFilters.thirdcategory) searchParams.set('thirdcategory', updatedFilters.thirdcategory);
     if (updatedFilters.minPrice) searchParams.set('minPrice', updatedFilters.minPrice);
     if (updatedFilters.maxPrice) searchParams.set('maxPrice', updatedFilters.maxPrice);
     if (updatedFilters.rating) searchParams.set('rating', updatedFilters.rating);
@@ -253,6 +273,8 @@ const ProductListing = () => {
     setFilters({
       search: filters.search, // Keep search term if it came from header search
       category: '',
+      subcategory: '',
+      thirdcategory: '',
       minPrice: '',
       maxPrice: '',
       rating: ''
@@ -279,6 +301,12 @@ const ProductListing = () => {
     if (filters.category) {
       const category = categories.find(cat => cat._id === filters.category);
       return category ? category.name : 'Category';
+    }
+    if (filters.subcategory) {
+      return filters.subcategory.charAt(0).toUpperCase() + filters.subcategory.slice(1);
+    }
+    if (filters.thirdcategory) {
+      return filters.thirdcategory.charAt(0).toUpperCase() + filters.thirdcategory.slice(1);
     }
     if (filters.search) {
       return `Search: "${filters.search}"`;
@@ -355,11 +383,23 @@ const ProductListing = () => {
                     </span>
 
                     {/* Active Filters Display */}
-                    {(filters.category || filters.minPrice || filters.maxPrice || filters.rating) && (
+                    {(filters.category || filters.subcategory || filters.thirdcategory || filters.minPrice || filters.maxPrice || filters.rating) && (
                       <div className="flex items-center gap-2 ml-3 flex-wrap">
                         <span className="text-xs text-gray-500">Filters:</span>
                         
                         {filters.category && (
+                          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                            Category: {getCategoryName()}
+                          </span>
+                        )}
+                        
+                        {filters.subcategory && (
+                          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                            Subcategory: {getCategoryName()}
+                          </span>
+                        )}
+                        
+                        {filters.thirdcategory && (
                           <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
                             Category: {getCategoryName()}
                           </span>
