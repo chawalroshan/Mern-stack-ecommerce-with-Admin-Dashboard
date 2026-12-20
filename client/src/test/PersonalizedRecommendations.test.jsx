@@ -57,7 +57,7 @@ describe('PersonalizedRecommendations', () => {
   it('shows the stock from countInStock, the field the API actually returns', () => {
     renderShelf({ products: [product('p1', 'Bracelet')] });
 
-    expect(screen.getByText('✓ In Stock (12 available)')).toBeInTheDocument();
+    expect(screen.getByText('In Stock (12)')).toBeInTheDocument();
   });
 
   it('keeps the personalised heading when the API returns recommendations', () => {

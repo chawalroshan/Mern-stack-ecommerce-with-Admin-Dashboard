@@ -1,9 +1,10 @@
 import React, { useContext, useEffect } from 'react';
 import { useRecommendations } from '../../hooks/useRecommendations';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, Typography, Grid, Box, Chip, Button } from '@mui/material';
+import { Typography, Box, Chip, Button } from '@mui/material';
 import { TrendingUp, LocalFireDepartment, History, Star } from '@mui/icons-material';
 import { MyContext } from '../../App';
+import ProductItem from '../ProductItem/ProductItem';
 
 const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) => {
     const context = useContext(MyContext);
@@ -66,12 +67,12 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
     return (
         <div className="py-8">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
                 <div>
                     <Typography variant="h4" className="font-bold text-gray-800 mb-2">
                         {heading}
                     </Typography>
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-4 flex-wrap">
                         <Chip 
                             icon={<TrendingUp />}
                             label={isFallback ? 'Top rated' : 'Personalized'}
@@ -97,105 +98,12 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
                 )}
             </div>
 
-            {/* Recommendation Cards */}
-            <Grid container spacing={3}>
-                {items.slice(0, 8).map((product, index) => (
-                    <Grid size={{ xs: 12, sm: 6, md: 3 }} key={product._id}>
-                        <Link to={`/product/${product._id}`}>
-                            <Card className="h-full group hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                                {/* Badge for top recommendations */}
-                                {index < 3 && (
-                                    <div className="absolute top-2 left-2 z-10">
-                                        <Chip 
-                                            label={`#${index + 1}`}
-                                            color={index === 0 ? 'error' : index === 1 ? 'warning' : 'info'}
-                                            size="small"
-                                        />
-                                    </div>
-                                )}
-
-                                {/* Product Image */}
-                                <div className="relative overflow-hidden">
-                                    <img 
-                                        src={product.images?.[0] || '/images/product-placeholder.svg'} 
-                                        alt={product.name}
-                                        className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300"
-                                    />
-                                    
-                                    {/* Similarity Score Indicator */}
-                                    {product.similarityScore && (
-                                        <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded-full">
-                                            {Math.round(product.similarityScore * 100)}% match
-                                        </div>
-                                    )}
-                                </div>
-
-                                <CardContent>
-                                    {/* Product Info */}
-                                    <Typography variant="h6" className="font-semibold truncate mb-1">
-                                        {product.name}
-                                    </Typography>
-                                    
-                                    {/* Match Reason */}
-                                    {product.matchReason && (
-                                        <Typography variant="caption" color="text.secondary" className="block mb-2">
-                                            {product.matchReason}
-                                        </Typography>
-                                    )}
-
-                                    {/* Category & Tags */}
-                                    <div className="flex flex-wrap gap-1 mb-3">
-                                        {product.category?.name && (
-                                            <Chip 
-                                                label={product.category.name}
-                                                size="small"
-                                                variant="outlined"
-                                            />
-                                        )}
-                                        {product.tags?.slice(0, 2).map(tag => (
-                                            <Chip 
-                                                key={tag}
-                                                label={tag}
-                                                size="small"
-                                                variant="outlined"
-                                                color="secondary"
-                                            />
-                                        ))}
-                                    </div>
-
-                                    {/* Price & Rating */}
-                                    <div className="flex items-center justify-between">
-                                        <Typography variant="h6" color="primary" className="font-bold">
-                                            Rs. {product.price?.toFixed(2)}
-                                        </Typography>
-                                        {product.rating && (
-                                            <div className="flex items-center">
-                                                <Star className="text-yellow-500 text-sm" />
-                                                <Typography variant="body2" className="ml-1">
-                                                    {product.rating.toFixed(1)}
-                                                </Typography>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Stock Status */}
-                                    <div className="mt-2">
-                                        {(product.countInStock ?? 0) > 0 ? (
-                                            <Typography variant="caption" color="success.main">
-                                                ✓ In Stock ({product.countInStock} available)
-                                            </Typography>
-                                        ) : (
-                                            <Typography variant="caption" color="error">
-                                                ✗ Out of Stock
-                                            </Typography>
-                                        )}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                    </Grid>
+            {/* Recommendation Cards — same ProductItem cards used across the store */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {items.slice(0, 8).map((product) => (
+                    <ProductItem key={product._id} product={product} />
                 ))}
-            </Grid>
+            </div>
 
             {/* View All Link */}
             <div className="text-center mt-8">
