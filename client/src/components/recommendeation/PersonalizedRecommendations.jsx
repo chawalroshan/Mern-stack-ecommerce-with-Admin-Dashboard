@@ -69,9 +69,9 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
                 <div>
-                    <Typography variant="h4" className="font-bold text-gray-800 mb-2">
+                    <h3 className='text-[24px] font-[600] mb-1'>
                         {heading}
-                    </Typography>
+                    </h3>
                     <div className="flex items-center space-x-4 flex-wrap">
                         <Chip 
                             icon={<TrendingUp />}
