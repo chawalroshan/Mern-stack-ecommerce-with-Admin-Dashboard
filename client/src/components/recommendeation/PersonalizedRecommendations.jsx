@@ -1,7 +1,6 @@
 import React, { useContext, useEffect } from 'react';
 import { useRecommendations } from '../../hooks/useRecommendations';
-import { Link } from 'react-router-dom';
-import { Typography, Box, Chip, Button } from '@mui/material';
+import { Typography, Box, Button } from '@mui/material';
 import { TrendingUp, LocalFireDepartment, History, Star } from '@mui/icons-material';
 import { MyContext } from '../../App';
 import ProductItem from '../ProductItem/ProductItem';
@@ -66,25 +65,21 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
 
     return (
         <div className="py-8">
-            {/* Header */}
+            {/* Header — same heading + subtitle scale as the other home sections */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
                 <div>
                     <h3 className='text-[24px] font-[600] mb-1'>
                         {heading}
                     </h3>
-                    <div className="flex items-center space-x-4 flex-wrap">
-                        <Chip 
-                            icon={<TrendingUp />}
-                            label={isFallback ? 'Top rated' : 'Personalized'}
-                            color="primary"
-                            size="small"
-                        />
-                        <Chip 
-                            icon={<History />}
-                            label={isFallback ? 'Across the store' : 'Based on your activity'}
-                            variant="outlined"
-                            size="small"
-                        />
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary text-white text-[12px] font-[500] px-2.5 py-1">
+                            <TrendingUp sx={{ fontSize: 15 }} />
+                            {isFallback ? 'Top rated' : 'Personalized'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-gray-300 text-gray-600 text-[12px] font-[500] px-2.5 py-1">
+                            <History sx={{ fontSize: 15 }} />
+                            {isFallback ? 'Across the store' : 'Based on your activity'}
+                        </span>
                     </div>
                 </div>
                 {!isFallback && (
@@ -103,17 +98,6 @@ const PersonalizedRecommendations = ({ userId, title = "Recommended For You" }) 
                 {items.slice(0, 8).map((product) => (
                     <ProductItem key={product._id} product={product} />
                 ))}
-            </div>
-
-            {/* View All Link */}
-            <div className="text-center mt-8">
-                <Link 
-                    to="/productListing" 
-                    className="inline-flex items-center text-primary hover:underline font-medium"
-                >
-                    Browse all products
-                    <TrendingUp className="ml-2" />
-                </Link>
             </div>
         </div>
     );

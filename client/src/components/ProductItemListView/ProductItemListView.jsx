@@ -30,7 +30,7 @@ const ProductItemListView = ({ product }) => {
     const mainImage = productImages[0] || '/images/product-placeholder.svg';
 
     return (
-        <div className='productItem shadow-lg rounded-md overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow duration-300 flex flex-col md:flex-row'>
+        <div className='productItem relative z-0 shadow-lg rounded-md overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow duration-300 flex flex-col md:flex-row'>
             <div className='group imageWrapper w-full md:w-[25%] h-[220px] md:h-auto overflow-hidden relative'>
                 <Link to={`/product/${product._id}`}>
                     <div className='img h-full'>
@@ -43,7 +43,7 @@ const ProductItemListView = ({ product }) => {
                 </Link>
                 
                 {discount > 0 && (
-                    <span className='discount flex items-center justify-center absolute top-[10px] left-[10px] z-50 !bg-red-600 text-white rounded-full w-12 h-12 text-[13px] font-bold shadow-lg'>
+                    <span className='discount flex items-center justify-center absolute top-[10px] left-[10px] z-10 !bg-red-600 text-white rounded-full w-12 h-12 text-[13px] font-bold shadow-lg'>
                         -{discount}%
                     </span>
                 )}

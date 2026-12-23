@@ -72,6 +72,18 @@ describe('PersonalizedRecommendations', () => {
     expect(screen.queryByText('Popular Right Now')).not.toBeInTheDocument();
   });
 
+  it('matches the other home section heading scale and uses storefront badge spans', () => {
+    renderShelf({ products: [product('p1', 'Bracelet')] });
+
+    const heading = screen.getByText('Popular Right Now');
+    expect(heading.tagName).toBe('H3');
+    expect(heading).toHaveClass('text-[24px]', 'font-[600]');
+
+    const badge = screen.getByText('Top rated').closest('span');
+    expect(badge).toHaveClass('bg-primary', 'rounded-full');
+    expect(badge.className).not.toContain('MuiChip');
+  });
+
   it('still explains the empty state when the store has no products at all', () => {
     renderShelf({ products: [] });
 

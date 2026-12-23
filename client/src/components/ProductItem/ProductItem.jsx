@@ -71,7 +71,7 @@ const ProductItem = ({ product }) => {
     };
 
     return (
-        <div className='productItem shadow-lg rounded-md overflow-hidden border-1 border-[rgba(0,0,0,0.1)] hover:shadow-xl transition-shadow duration-300'>
+        <div className='productItem relative z-0 shadow-lg rounded-md overflow-hidden border-1 border-[rgba(0,0,0,0.1)] hover:shadow-xl transition-shadow duration-300'>
             <div className='group imageWrapper w-[100%] h-[220px] overflow-hidden rounded-md relative'>
                 <Link to={`/product/${product._id}`}>
                     <div className='img h-[220px] overflow-hidden relative'>
@@ -94,13 +94,13 @@ const ProductItem = ({ product }) => {
 
                 {/* Discount Badge */}
                 {discount > 0 && (
-                    <span className='discount flex items-center justify-center absolute top-[10px] left-[10px] z-50 !bg-red-600 text-white rounded-full w-10 h-10 text-[12px] font-bold shadow-md'>
+                    <span className='discount flex items-center justify-center absolute top-[10px] left-[10px] z-10 !bg-red-600 text-white rounded-full w-10 h-10 text-[12px] font-bold shadow-md'>
                         -{discount}%
                     </span>
                 )}
 
                 {/* Product Actions */}
-                <div className='actions absolute top-[-200px] right-[5px] z-50 flex items-center gap-2 flex-col w-[40px] transition-all duration-300 group-hover:top-[10px] opacity-0 group-hover:opacity-100'>
+                <div className='actions absolute top-[-200px] right-[5px] z-10 flex items-center gap-2 flex-col w-[40px] transition-all duration-300 group-hover:top-[10px] opacity-0 group-hover:opacity-100'>
                     <Tooltip title="Quick View" placement="left">
                         <Button 
                             className='!w-[35px] !h-[35px] !min-w-[35px] !rounded-full !bg-white !text-black hover:!bg-primary hover:!text-white shadow-md hover:shadow-lg transition-all'
